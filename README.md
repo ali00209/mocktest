@@ -27,6 +27,16 @@ npm run build      # outputs to dist/
 npm run preview
 ```
 
+## Test
+End-to-end tests use Playwright and run against the built site.
+```bash
+npx playwright install chromium   # first time only
+npm test                          # builds, then runs the suite
+```
+On a machine with Chrome installed, point the tests at it with `CHROME_PATH=/usr/bin/google-chrome npm test`.
+
+CI (`.github/workflows/ci.yml`) runs the same build and tests on every push and pull request. The deploy workflow calls CI first, so a failing test blocks deployment.
+
 ## Deploy to GitHub Pages
 1. In `astro.config.mjs`, set `site` to `https://<your-username>.github.io` and `base` to `/<your-repo-name>`.
 2. In the repository settings, under Pages, choose **GitHub Actions** as the source.

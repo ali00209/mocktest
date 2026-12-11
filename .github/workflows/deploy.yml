@@ -5,6 +5,8 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Deployment runs only after the CI test suite (ci.yml) passes.
+
 permissions:
   contents: read
   pages: write
@@ -15,13 +17,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Build with Astro
         uses: withastro/action@v3
+        with:
+          node-version: 24
 
   deploy:
     needs: build
