@@ -4,7 +4,7 @@ import { state, getCategory, saveQuizzes } from './state.js';
 import { loadSession } from './session.js';
 import { newQuiz, validateQuestion } from './models.js';
 import { uid, fmtDate } from './utils.js';
-import { categoryIcon } from './categories.js';
+import { categoryIcon, categoryColor, iconKey, iconSvg } from './categories.js';
 
 // The page markup comes from DashboardView.astro. This refreshes the parts
 // that depend on saved data: the search box, category filter, and quiz cards.
@@ -65,18 +65,18 @@ function fillQuizCard(template, q) {
 
   const categoryLine = field('category');
   if (cat) {
-    const icon = document.createElement('span');
-    icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = categoryIcon(cat);
     const code = document.createElement('span');
     code.className = 'badge';
     code.textContent = cat.code;
-    categoryLine.append(icon, ' ', code, ` ${cat.name}`);
+    categoryLine.append(code, ` ${cat.name}`);
+    card.style.setProperty('--cat-color', categoryColor(cat));
+    field('icon').replaceChildren(iconSvg(iconKey(cat)));
   } else {
     const warn = document.createElement('span');
     warn.className = 'warn';
     warn.textContent = 'No category';
     categoryLine.append(warn);
+    field('icon').replaceChildren(iconSvg('book'));
   }
 
   const limit = q.settings.timeLimitMin ? `${q.settings.timeLimitMin} min` : 'No time limit';

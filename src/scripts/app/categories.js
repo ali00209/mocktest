@@ -174,4 +174,4 @@ async function deleteCategory(id) {
   renderCategories();
 }
 
-export { renderCategories, openCategoryDialog, saveCategoryForm, deleteCategory, pickCategoryOption, categoryIcon, categoryColor };
+export { renderCategories, openCategoryDialog, saveCategoryForm, deleteCategory, pickCategoryOption, categoryIcon, categoryColor, iconKey, iconSvg };

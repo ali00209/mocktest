@@ -1,0 +1,130 @@
+/* Flat design with soft UI accents: solid colours, line icons, no gradients/bevels.
+   Pill inputs/buttons and soft shadows on tiles/cards. Loaded last. */
+:root {
+  --radius: 16px;
+  --soft-shadow: 0 4px 14px rgba(29, 36, 51, 0.07);
+  --soft-shadow-sm: 0 2px 6px rgba(29, 36, 51, 0.06);
+}
+.topbar { box-shadow: var(--soft-shadow-sm); border-bottom: none; }
+.card, .qform, fieldset { border-radius: var(--radius); }
+.card { border-color: transparent; box-shadow: var(--soft-shadow); }
+.qform { border-width: 1.5px; }
+.btn { border-radius: 999px; padding: 0.55rem 1.1rem; font-weight: 600; box-shadow: none; }
+.btn.small { padding: 0.3rem 0.8rem; }
+.btn.neutral { background: #eceff7; }
+input, textarea, select { border-radius: 999px; padding: 0.55rem 1rem; border-color: var(--border); background: #fff; }
+textarea { border-radius: 16px; }
+input[type='checkbox'], input[type='radio'] { border-radius: initial; }
+input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+.badge { border-radius: 999px; }
+.guide, .explain, pre, .notice, .timer { border-radius: 12px; }
+.toast, dialog { box-shadow: var(--soft-shadow); }
+dialog { border-radius: var(--radius); }
+.order-item { border-radius: 14px; }
+svg.icon, .icon { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+*, *::before, *::after { background-image: none !important; text-shadow: none !important; }
+
+/* ---- App-wide: match the category dialog look ---- */
+h1 { font-size: 1.75rem; font-weight: 700; }
+h2 { font-weight: 700; }
+.container { padding: 1.5rem; }
+
+/* Top nav: icons sit in soft tiles, active tab is a solid pill */
+.topbar { padding: 0.5rem 1.25rem; }
+.topbar nav { gap: 0.5rem; align-self: auto; }
+.topbar nav a { border-bottom: none; border-radius: 999px; padding: 0.4rem 1rem 0.4rem 0.45rem; }
+.topbar nav a .ico {
+  width: 34px; height: 34px; padding: 8px; border-radius: 12px; flex: none;
+  background: var(--card); box-shadow: var(--soft-shadow-sm); color: var(--muted);
+}
+.topbar nav a:hover { background: var(--bg); }
+.topbar nav a.active { background: #eaeffd; color: var(--primary); }
+.topbar nav a.active .ico { background: var(--primary); color: #fff; box-shadow: none; }
+
+/* Cards: soft tiles, stats as tiles */
+.card { padding: 1.4rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.stats .card { margin: 0; }
+.stat strong { display: block; font-size: 1.8rem; color: var(--primary); }
+.quiz-card { border-top: 4px solid var(--primary); }
+
+/* Buttons and controls */
+.btn.ghost { border-color: var(--border); color: var(--text); background: var(--card); box-shadow: var(--soft-shadow-sm); }
+.btn.danger { box-shadow: var(--soft-shadow-sm); }
+.btn.primary, .btn:not(.ghost):not(.danger):not(.neutral):not(.submit) { box-shadow: var(--soft-shadow-sm); }
+input[type='search'] { padding-left: 1.2rem; }
+label { font-weight: 600; }
+.more-list { border-radius: 16px; box-shadow: var(--soft-shadow); }
+.switch .track::after { box-shadow: none; }
+
+/* Tables */
+.table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.table th { text-align: left; color: var(--muted); font-weight: 600; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--border); }
+.table td { padding: 0.7rem 0.5rem; border-bottom: 1px solid var(--border); }
+.table tr:last-child td { border-bottom: none; }
+
+/* Quiz-taking choices as soft pills/tiles */
+.opt, .choice, .option { border-radius: 14px; }
+
+/* ---- Category + quiz cards ---- */
+.category-card, .quiz-card { border-top: 4px solid var(--cat-color, var(--primary)); display: flex; flex-direction: column; gap: 0.9rem; }
+.category-icon {
+  flex: 0 0 48px; width: 48px; height: 48px; border-radius: 14px; border: none;
+  background: color-mix(in srgb, var(--cat-color, var(--primary)) 14%, var(--card));
+  box-shadow: var(--soft-shadow-sm);
+}
+.category-head, .quiz-top { display: flex; align-items: center; gap: 0.85rem; }
+.category-title, .quiz-title { flex: 1; min-width: 0; }
+.category-title h2, .quiz-title h2 { font-size: 1.1rem; margin: 0 0 0.25rem; overflow-wrap: anywhere; word-break: normal; hyphens: none; }
+.quiz-title .meta { margin: 0; }
+.category-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  margin-top: auto; padding-top: 0.8rem; border-top: 1px solid var(--border);
+}
+.category-foot .meta { margin: 0; }
+.category-actions { display: flex; gap: 0.4rem; }
+.icon-btn { width: 2.25rem; height: 2.25rem; padding: 0; }
+.quiz-card > .meta { margin: 0; }
+.quiz-card > .row { margin-top: auto; padding-top: 0.8rem; border-top: 1px solid var(--border); }
+.quiz-card .badge.published { white-space: nowrap; align-self: flex-start; }
+.grid-cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+
+/* Switch list (allowed question formats): looser, aligned toggles */
+fieldset.types { padding: 1rem 1.25rem; gap: 0.8rem 1.5rem; }
+fieldset.types label.check { gap: 0.75rem; margin: 0; }
+[data-field='type-switches'] { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.6rem 1.5rem; }
+[data-field='type-switches'] .switch-row { margin: 0; }
+
+/* Review page controls: under the question, same look as the take-page nav */
+.result-controls { margin: 0.75rem 0 0; display: block; }
+.result-controls .result-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin: 0 0 0.5rem; }
+.result-controls .result-nav .btn { text-align: center; padding: 0.5rem 0.4rem; font-size: 0.9rem; white-space: nowrap; }
+.result-controls .result-jump { justify-content: center; margin: 0.25rem 0 0; }
+@media (max-width: 720px) {
+  .result-controls {
+    position: sticky; bottom: 0; z-index: 4; padding: 0.6rem 0;
+    background: var(--bg); border-top: 1px solid var(--border);
+  }
+}
+
+/* Quiz card "more" menu: flat dots trigger, flat items */
+.more-btn {
+  width: 2.25rem; height: 2.25rem; display: grid; place-items: center; cursor: pointer;
+  border-radius: 50%; color: var(--muted); background: none; border: none; box-shadow: none;
+}
+.more-btn .ico { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+.more-btn:hover, .more[open] .more-btn { background: var(--bg); color: var(--text); }
+.more[open] summary { outline: none; }
+.more-btn:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+.more-list .btn, .more-list .btn.ghost, .more-list .btn.danger {
+  background: none; border: none; box-shadow: none; border-radius: 10px;
+  text-align: left; font-weight: 500; color: var(--text); padding: 0.55rem 0.8rem;
+}
+.more-list .btn.danger { color: var(--bad); }
+.more-list .btn:hover { background: var(--bg); }
+.more-list { gap: 0.1rem; padding: 0.35rem; }
+
+/* Editor dialog: header, tabs and footer never shrink; only the body scrolls */
+.dlg-head, .steps, .dlg-foot { flex: 0 0 auto; }
+.steps { overflow-y: hidden; }
+.dlg-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }

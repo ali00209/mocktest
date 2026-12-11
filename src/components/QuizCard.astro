@@ -4,17 +4,22 @@
 <template id="quiz-card-template">
   <article class="card quiz-card">
     <div class="quiz-top">
-      <h2 data-field="title"></h2>
+      <span class="category-icon" aria-hidden="true" data-field="icon"></span>
+      <div class="quiz-title">
+        <h2 data-field="title"></h2>
+        <p class="meta" data-field="category"></p>
+      </div>
       <span class="badge" data-field="status"></span>
     </div>
-    <p class="meta" data-field="category"></p>
     <p class="meta" data-field="summary"></p>
     <p data-field="description"></p>
     <div class="row wrap">
       <a class="btn primary" data-field="take"></a>
       <button class="btn ghost" data-action="edit-quiz">Edit</button>
       <details class="more">
-        <summary class="btn ghost small">More</summary>
+        <summary class="more-btn" aria-label="More" title="More">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+        </summary>
         <div class="more-list">
           <button class="btn ghost" data-action="duplicate">Duplicate</button>
           <button class="btn ghost" data-action="export">Export</button>

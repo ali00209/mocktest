@@ -19,6 +19,15 @@ import { chooseSyncFile, downloadBackup, restoreBackupFile, syncNow } from './sy
 
 
 export function initEvents() {
+  // Close any open quiz-card "More" menu on an outside click, a menu-item click, or Escape.
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll('details.more[open]').forEach((d) => {
+      if (!d.contains(e.target) || e.target.closest('.more-list [data-action]')) d.open = false;
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.querySelectorAll('details.more[open]').forEach((d) => { d.open = false; });
+  });
   document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-action]');
   if (!el) return;
