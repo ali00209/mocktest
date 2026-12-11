@@ -1000,8 +1000,8 @@ function renderTake(id) {
     </div>
     <div class="row take-nav">
       <button class="btn ghost" data-action="prev">Previous</button>
-      <button class="btn ghost" data-action="mark" id="mark-btn">Mark for review</button>
       <button class="btn ghost" data-action="next">Next</button>
+      <button class="btn ghost" data-action="mark" id="mark-btn">Mark for review</button>
       <button class="btn primary" data-action="submit">Submit test</button>
     </div>`;
 
@@ -1132,11 +1132,13 @@ function updatePalette() {
     const q = session.quiz.questions[qi];
     const isAns = isAnswered(session.answers[q.id]);
     if (isAns) answered++;
+    const wrong = !!session.checked[q.id] && gradeQuestion(q, session.answers[q.id]).status === 'incorrect';
     const cls = ['pbtn',
       pos === session.index ? 'current' : '',
       isAns ? 'answered' : '',
+      wrong ? 'wrong' : '',
       session.marked[q.id] ? 'marked' : ''].join(' ');
-    return `<button class="${cls}" data-action="goto" data-pos="${pos}" aria-label="Question ${pos + 1}${isAns ? ', answered' : ''}${session.marked[q.id] ? ', marked for review' : ''}">${pos + 1}</button>`;
+    return `<button class="${cls}" data-action="goto" data-pos="${pos}" aria-label="Question ${pos + 1}${isAns ? ', answered' : ''}${wrong ? ', incorrect' : ''}${session.marked[q.id] ? ', marked for review' : ''}">${pos + 1}</button>`;
   }).join('');
   const total = session.order.length;
   const fill = document.getElementById('progress-fill');
@@ -1468,6 +1470,7 @@ function route() {
   session = null;
   const page = location.pathname.slice(BASE.length).replace(/\/+$/, '').split('/')[0];
   const id = new URLSearchParams(location.search).get('id') || '';
+  document.body.classList.toggle('page-take', page === 'take');
 
   if (page === 'take') return renderTake(id);
   if (page === 'result') return renderResult(id);
