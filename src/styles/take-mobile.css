@@ -1,0 +1,16 @@
+/* Take screen on phones: actions stay in reach at the bottom */
+@media (max-width: 720px) {
+  .row.take-nav {
+    position: sticky; bottom: 0; z-index: 4; margin-top: 0.75rem;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem;
+    padding: 0.6rem 0; background: var(--bg); border-top: 1px solid var(--border);
+  }
+  /* Two rows: Previous | Next, then Mark | Submit */
+  .take-nav [data-action='next'] { order: 2; }
+  .take-nav [data-action='mark'] { order: 3; }
+  .take-nav [data-action='submit'] { order: 4; }
+  .take-nav .btn { text-align: center; padding: 0.5rem 0.4rem; font-size: 0.9rem; white-space: nowrap; }
+  .take-nav [data-action='submit'] { margin-left: 0; }
+  .take-head { padding: 0.75rem 1rem; }
+  .take-head h1 { font-size: 1.2rem; }
+}

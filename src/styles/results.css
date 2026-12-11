@@ -1,0 +1,25 @@
+/* Results */
+.result-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 0.85rem;
+}
+.result-nav { gap: 0.35rem; }
+.result-jump { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
+.result-jump label { margin: 0; font-weight: 500; }
+.result-jump input { width: 4.5rem; }
+.summary { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+.summary .big { font-size: 2.6rem; font-weight: 700; color: var(--primary); }
+.result-q { border-left: 4px solid var(--border); }
+.result-q.status-correct { border-left-color: var(--ok); }
+.result-q.status-incorrect { border-left-color: var(--bad); }
+.result-q.status-unanswered { border-left-color: var(--warn); }
+.result-q.status-manual { border-left-color: #7048e8; }
+.explain { background: var(--bg); padding: 0.6rem 0.8rem; border-radius: 8px; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.stat strong { display: block; font-size: 1.6rem; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--border); font-size: 0.95rem; }

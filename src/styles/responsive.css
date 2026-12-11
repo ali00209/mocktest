@@ -1,0 +1,9 @@
+@media (max-width: 720px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .take-layout { grid-template-columns: 1fr; }
+  .palette { position: static; }
+  .match-row { grid-template-columns: 1fr; }
+  .topbar { padding: 0.6rem 0.9rem; }
+  .container { padding: 0.9rem; }
+  .card { padding: 1rem; }
+}

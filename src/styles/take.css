@@ -1,0 +1,87 @@
+/* Taking a test */
+.take-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+.instructions { color: var(--muted); margin: 0.25rem 0 0; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.1rem; padding: 0.3rem 0.8rem; background: var(--bg); border-radius: 8px; }
+.timer.low { color: var(--bad); }
+.take-layout { display: grid; grid-template-columns: minmax(0, 1fr) 30vw; gap: 1rem; align-items: start; }
+.palette { order: 2; position: sticky; top: 1rem; }
+.palette h2 { font-size: 1rem; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 0.4rem; }
+.pbtn {
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.pbtn.answered { background: #d3f9d8; border-color: #8ce99a; }
+.pbtn.wrong { background: #ffe3e3; border-color: #ffa8a8; color: var(--bad); font-weight: 700; }
+.pbtn.marked { border: 2px solid var(--warn); }
+.pbtn.current { outline: 2px solid var(--primary); outline-offset: 1px; font-weight: 700; }
+.legend { font-size: 0.8rem; color: var(--muted); margin-top: 0.75rem; }
+.qhead { display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; color: var(--muted); }
+.prompt { font-size: 1.05rem; font-weight: 500; color: var(--text); }
+.prompt.fill { line-height: 2.4; }
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  font-weight: 400;
+}
+.opt:has(input:checked) { border-color: var(--primary); background: #edf2ff; }
+.opt input { margin: 0; }
+.text-input, .essay { margin-top: 0.5rem; }
+.gap { display: inline-block; width: 10em; margin: 0 0.25rem; }
+.match-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; align-items: center; margin-bottom: 0.5rem; }
+.match-row .left { font-weight: 500; }
+.order-list { list-style: none; padding: 0; }
+.order-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.4rem; background: #fff; }
+.order-item .pos { font-weight: 700; color: var(--muted); min-width: 1.5rem; }
+.order-item .label { flex: 1; }
+.take-nav { margin-top: 1rem; justify-content: flex-start; gap: 0.4rem; }
+.take-nav [data-action='submit'] { margin-left: auto; }
+
+/* Keep the take screen inside the viewport; only the question card scrolls.
+   Narrow or very short screens keep the normal scrolling layout. */
+@media (min-width: 721px) and (min-height: 500px) {
+  body.page-take {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  body.page-take #app {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  body.page-take .take-head,
+  body.page-take .notice.row,
+  body.page-take .take-nav { flex: 0 0 auto; }
+  body.page-take .take-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+  }
+  body.page-take .take-layout > .card { margin-bottom: 0; }
+  body.page-take #qcard {
+    overflow-y: auto;
+    min-height: 0;
+    overscroll-behavior: contain;
+  }
+  body.page-take .palette {
+    top: 0;
+    overflow-y: auto;
+    min-height: 0;
+  }
+  body.page-take .take-nav { margin-bottom: 0; }
+}

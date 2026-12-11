@@ -1,0 +1,12 @@
+/* Quiz card "More" menu */
+.more { position: relative; margin: 0; }
+.more summary { list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more[open] summary { outline: 2px solid #a5b4fc; }
+.more-list {
+  position: absolute; right: 0; top: calc(100% + 0.35rem); z-index: 5;
+  display: flex; flex-direction: column; gap: 0.3rem; min-width: 160px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  padding: 0.4rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.more-list .btn { text-align: left; }
