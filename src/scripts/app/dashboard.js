@@ -40,37 +40,63 @@ function renderQuizList() {
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
   if (!items.length) {
-    list.innerHTML = `<p class="empty">${state.quizzes.length ? 'No quizzes match your filters.' : 'No quizzes yet. Create your first quiz.'}</p>`;
+    const empty = document.createElement('p');
+    empty.className = 'empty';
+    empty.textContent = state.quizzes.length ? 'No quizzes match your filters.' : 'No quizzes yet. Create your first quiz.';
+    list.replaceChildren(empty);
     return;
   }
 
-  list.innerHTML = items.map((q) => {
-    const cat = getCategory(q.categoryId);
-    return `
-    <article class="card quiz-card">
-      <div class="quiz-top">
-        <h2>${esc(q.title || 'Untitled quiz')}</h2>
-        <span class="badge ${q.status}">${q.status === 'published' ? 'Published' : 'Draft'}</span>
-      </div>
-      <p class="meta">${cat ? `<span aria-hidden="true">${esc(categoryIcon(cat))}</span> <span class="badge">${esc(cat.code)}</span> ${esc(cat.name)}` : '<span class="warn">No category</span>'}</p>
-      <p class="meta">${q.questions.length} question(s) · ${q.settings.timeLimitMin ? `${q.settings.timeLimitMin} min` : 'No time limit'} · Updated ${fmtDate(q.updatedAt)}</p>
-      ${q.description ? `<p>${esc(q.description)}</p>` : ''}
-      <div class="row wrap">
-        ${q.status === 'published'
-          ? `<a class="btn primary" href="${BASE}take/?id=${q.id}">${loadSession(q.id) ? 'Resume' : 'Take test'}</a>`
-          : ''}
-        <button class="btn ghost" data-action="edit-quiz" data-id="${q.id}">Edit</button>
-        <details class="more">
-          <summary class="btn ghost small">More</summary>
-          <div class="more-list">
-            <button class="btn ghost" data-action="duplicate" data-id="${q.id}">Duplicate</button>
-            <button class="btn ghost" data-action="export" data-id="${q.id}">Export</button>
-            <button class="btn danger" data-action="delete" data-id="${q.id}">Delete</button>
-          </div>
-        </details>
-      </div>
-    </article>`;
-  }).join('');
+  const template = document.getElementById('quiz-card-template');
+  list.replaceChildren(...items.map((q) => fillQuizCard(template, q)));
+}
+
+// Clones the Astro-rendered card template and fills it with one quiz's data.
+function fillQuizCard(template, q) {
+  const card = template.content.firstElementChild.cloneNode(true);
+  const field = (name) => card.querySelector(`[data-field="${name}"]`);
+  const cat = getCategory(q.categoryId);
+  const published = q.status === 'published';
+
+  field('title').textContent = q.title || 'Untitled quiz';
+
+  const status = field('status');
+  status.classList.add(q.status);
+  status.textContent = published ? 'Published' : 'Draft';
+
+  const categoryLine = field('category');
+  if (cat) {
+    const icon = document.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = categoryIcon(cat);
+    const code = document.createElement('span');
+    code.className = 'badge';
+    code.textContent = cat.code;
+    categoryLine.append(icon, ' ', code, ` ${cat.name}`);
+  } else {
+    const warn = document.createElement('span');
+    warn.className = 'warn';
+    warn.textContent = 'No category';
+    categoryLine.append(warn);
+  }
+
+  const limit = q.settings.timeLimitMin ? `${q.settings.timeLimitMin} min` : 'No time limit';
+  field('summary').textContent = `${q.questions.length} question(s) · ${limit} · Updated ${fmtDate(q.updatedAt)}`;
+
+  const description = field('description');
+  if (q.description) description.textContent = q.description;
+  else description.remove();
+
+  const take = field('take');
+  if (published) {
+    take.href = `${BASE}take/?id=${q.id}`;
+    take.textContent = loadSession(q.id) ? 'Resume' : 'Take test';
+  } else {
+    take.remove();
+  }
+
+  card.querySelectorAll('[data-action]').forEach((btn) => { btn.dataset.id = q.id; });
+  return card;
 }
 
 

@@ -1,0 +1,26 @@
+<!-- Markup for one quiz on the dashboard. Not shown directly: it sits in a
+     <template> that renderQuizList() in scripts/app/dashboard.js clones for
+     each saved quiz and fills from the data marked data-field. -->
+<template id="quiz-card-template">
+  <article class="card quiz-card">
+    <div class="quiz-top">
+      <h2 data-field="title"></h2>
+      <span class="badge" data-field="status"></span>
+    </div>
+    <p class="meta" data-field="category"></p>
+    <p class="meta" data-field="summary"></p>
+    <p data-field="description"></p>
+    <div class="row wrap">
+      <a class="btn primary" data-field="take"></a>
+      <button class="btn ghost" data-action="edit-quiz">Edit</button>
+      <details class="more">
+        <summary class="btn ghost small">More</summary>
+        <div class="more-list">
+          <button class="btn ghost" data-action="duplicate">Duplicate</button>
+          <button class="btn ghost" data-action="export">Export</button>
+          <button class="btn danger" data-action="delete">Delete</button>
+        </div>
+      </details>
+    </div>
+  </article>
+</template>
