@@ -35,35 +35,41 @@
 
 <!-- The add/edit category dialog. categories.js clones these and fills them in. -->
 <template id="category-dialog-template">
-  <div class="dlg-head">
+  <div class="dlg-head cat-head">
     <h2 data-field="heading"></h2>
-    <button class="btn ghost small" data-action="cat-cancel" aria-label="Close">×</button>
+    <button type="button" class="close-btn" data-action="cat-cancel" aria-label="Close">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
   </div>
-  <form id="cat-form" class="dlg-body">
-    <label>Name
-      <input name="name" maxlength="60" placeholder="e.g. Mathematics" />
-    </label>
-    <label>Code
-      <input name="code" maxlength="10" placeholder="e.g. MATH1" autocomplete="off" />
-    </label>
-    <p class="meta">Code: 2–10 letters or digits, unique. Codes are saved in uppercase.</p>
-    <div class="cat-field">
-      <span class="field-label">Icon</span>
-      <div class="row">
-        <input name="icon" class="icon-input" maxlength="8" aria-label="Category icon" autocomplete="off" />
-        <div class="icon-chips" role="group" aria-label="Suggested icons" data-field="icon-chips"></div>
+  <form id="cat-form" class="dlg-body cat-form">
+    <div class="field-group">
+      <label class="field-label" for="cat-name">Category Name</label>
+      <div class="input-wrap">
+        <svg class="ico ico-start" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>
+        <input id="cat-name" name="name" maxlength="60" placeholder="e.g. Mathematics" autocomplete="off" />
       </div>
     </div>
-    <div class="cat-field">
-      <span class="field-label">Colour</span>
-      <div class="row">
-        <input type="color" name="color" class="color-input" aria-label="Category colour" />
-        <div class="swatches" role="group" aria-label="Suggested colours" data-field="swatches"></div>
+    <div class="field-group">
+      <label class="field-label" for="cat-code">Category Code</label>
+      <div class="input-wrap">
+        <svg class="ico ico-start" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14M10 3 8 21M16 3l-2 18"/></svg>
+        <input id="cat-code" name="code" maxlength="10" placeholder="e.g. MATH1" autocomplete="off" />
       </div>
+      <p class="meta">2–10 letters or digits, unique. Saved in uppercase.</p>
     </div>
-    <div class="dlg-actions">
-      <button class="btn ghost" type="button" data-action="cat-cancel">Cancel</button>
-      <button class="btn primary" type="submit" data-field="submit"></button>
+    <div class="field-group">
+      <span class="field-label" id="cat-icon-label">Category Icon</span>
+      <div class="icon-grid" role="group" aria-labelledby="cat-icon-label" data-field="icon-chips"></div>
+      <input type="hidden" name="icon" />
+    </div>
+    <div class="field-group">
+      <span class="field-label" id="cat-color-label">Category Color</span>
+      <div class="swatches" role="group" aria-labelledby="cat-color-label" data-field="swatches"></div>
+      <input type="hidden" name="color" />
+    </div>
+    <div class="dlg-actions cat-actions">
+      <button type="button" class="btn neutral" data-action="cat-cancel">Cancel</button>
+      <button type="submit" class="btn submit" data-field="submit"></button>
     </div>
   </form>
 </template>

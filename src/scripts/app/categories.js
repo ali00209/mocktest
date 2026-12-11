@@ -5,14 +5,40 @@ import { writeJSON } from './storage.js';
 import { uid } from './utils.js';
 import { askConfirm } from './dialogs.js';
 
-const ICONS = ['📘', '📐', '🧪', '🧬', '🌍', '💻', '🎨', '📚', '⚖️', '🩺'];
+const SVG_NS = 'http://www.w3.org/2000/svg';
+// Icons are stored by key; each key names a symbol in IconSprite.astro.
+const ICON_SET = [
+  { key: 'book', emoji: '📘' }, { key: 'ruler', emoji: '📐' }, { key: 'flask', emoji: '🧪' },
+  { key: 'dna', emoji: '🧬' }, { key: 'globe', emoji: '🌍' }, { key: 'laptop', emoji: '💻' },
+  { key: 'palette', emoji: '🎨' }, { key: 'library', emoji: '📚' }, { key: 'scale', emoji: '⚖️' },
+  { key: 'stethoscope', emoji: '🩺' },
+];
+// Colours used for categories saved without one.
 const COLORS = ['#3b5bdb', '#0b7285', '#2f9e44', '#e8590c', '#ae3ec9', '#e03131', '#495057'];
-const DEFAULT_ICON = '📘';
+// Colours offered in the dialog.
+const PICKER_COLORS = ['#65a30d', '#f43f5e', '#facc15', '#f97316', '#60a5fa', '#c084fc', '#2dd4bf', '#292524', '#a8a29e'];
+const DEFAULT_KEY = 'book';
 
-// Categories saved before icons and colours existed get stable defaults.
-function categoryIcon(c) {
+// Accepts a key or an emoji saved before the flat icons existed.
+function iconKey(c) {
   const value = String(c?.icon ?? '').trim();
-  return value || DEFAULT_ICON;
+  return ICON_SET.find((i) => i.key === value || i.emoji === value)?.key ?? DEFAULT_KEY;
+}
+
+// Text form of the icon, for places that show plain text.
+function categoryIcon(c) {
+  return ICON_SET.find((i) => i.key === iconKey(c)).emoji;
+}
+
+function iconSvg(key) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'ico');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS(SVG_NS, 'use');
+  use.setAttribute('href', `#icon-${key}`);
+  svg.append(use);
+  return svg;
 }
 
 function colorFor(seed = '') {
@@ -41,7 +67,7 @@ function fillCategoryCard(template, c) {
   const used = state.quizzes.filter((q) => q.categoryId === c.id).length;
   const field = (name) => card.querySelector(`[data-field="${name}"]`);
   card.style.setProperty('--cat-color', categoryColor(c));
-  field('icon').textContent = categoryIcon(c);
+  field('icon').replaceChildren(iconSvg(iconKey(c)));
   field('name').textContent = c.name;
   field('code').textContent = c.code;
   field('count').textContent = `${used} quiz${used === 1 ? '' : 'zes'}`;
@@ -55,48 +81,66 @@ function fillCategoryCard(template, c) {
 function openCategoryDialog(id) {
   state.categoryEdit = id;
   const editingCat = id ? getCategory(id) : null;
-  const icon = categoryIcon(editingCat);
-  const color = editingCat ? categoryColor(editingCat) : COLORS[state.categories.length % COLORS.length];
+  const color = editingCat ? categoryColor(editingCat) : PICKER_COLORS[state.categories.length % PICKER_COLORS.length];
 
   const dialog = document.getElementById('category-dialog-template').content.cloneNode(true);
-  dialog.querySelector('[data-field=heading]').textContent = editingCat ? 'Edit category' : 'New category';
+  dialog.querySelector('[data-field=heading]').textContent = editingCat ? 'Edit category' : 'Add new category';
   dialog.querySelector('[name=name]').value = editingCat?.name ?? '';
   dialog.querySelector('[name=code]').value = editingCat?.code ?? '';
-  const iconInput = dialog.querySelector('[name=icon]');
-  iconInput.value = icon;
-  iconInput.placeholder = DEFAULT_ICON;
+  dialog.querySelector('[name=icon]').value = iconKey(editingCat);
   dialog.querySelector('[name=color]').value = color;
   dialog.querySelector('[data-field=submit]').textContent = editingCat ? 'Save changes' : 'Add category';
 
   const chips = dialog.querySelector('[data-field=icon-chips]');
-  chips.append(...ICONS.map((choice) => {
+  chips.append(...ICON_SET.map(({ key }) => {
     const chip = document.getElementById('icon-chip-template').content.firstElementChild.cloneNode(true);
-    chip.dataset.icon = choice;
-    chip.textContent = choice;
-    chip.setAttribute('aria-label', `Use ${choice} as the icon`);
+    chip.dataset.icon = key;
+    chip.replaceChildren(iconSvg(key));
+    chip.setAttribute('aria-label', `${key} icon`);
     return chip;
   }));
 
   const swatches = dialog.querySelector('[data-field=swatches]');
-  swatches.append(...COLORS.map((choice) => {
+  swatches.append(...PICKER_COLORS.map((choice) => {
     const swatch = document.getElementById('swatch-template').content.firstElementChild.cloneNode(true);
     swatch.dataset.color = choice;
     swatch.style.setProperty('--swatch', choice);
-    swatch.setAttribute('aria-label', `Use colour ${choice}`);
-    swatch.title = choice;
+    swatch.setAttribute('aria-label', `Colour ${choice}`);
     return swatch;
   }));
 
   state.catBody.replaceChildren(dialog);
+  markSelected(state.catBody.querySelector('#cat-form'));
   state.catDlg.showModal();
   state.catBody.querySelector('input[name=name]').focus();
+}
+
+// Clicking an icon or colour stores it in the hidden input and highlights it.
+function pickCategoryOption(el) {
+  const form = el.closest('form');
+  if (!form) return;
+  if (el.dataset.action === 'cat-icon') form.querySelector('input[name=icon]').value = el.dataset.icon;
+  else form.querySelector('input[name=color]').value = el.dataset.color;
+  markSelected(form);
+}
+
+function markSelected(form) {
+  const icon = form.querySelector('input[name=icon]').value;
+  const color = form.querySelector('input[name=color]').value.toLowerCase();
+  const mark = (btn, on) => {
+    btn.classList.toggle('is-selected', on);
+    btn.setAttribute('aria-pressed', String(on));
+  };
+  form.querySelectorAll('[data-action=cat-icon]').forEach((btn) => mark(btn, btn.dataset.icon === icon));
+  form.querySelectorAll('[data-action=cat-color]').forEach((btn) => mark(btn, btn.dataset.color === color));
 }
 
 function saveCategoryForm(form) {
   const data = new FormData(form);
   const name = String(data.get('name') ?? '').trim();
   const code = String(data.get('code') ?? '').trim().toUpperCase();
-  const icon = String(data.get('icon') ?? '').trim() || DEFAULT_ICON;
+  const picked = String(data.get('icon') ?? '').trim();
+  const icon = ICON_SET.some((i) => i.key === picked) ? picked : DEFAULT_KEY;
   const rawColor = String(data.get('color') ?? '').trim().toLowerCase();
   const color = /^#[0-9a-f]{6}$/.test(rawColor) ? rawColor : colorFor(state.categoryEdit || code);
   if (!name) return toast('Enter a category name.', true);
@@ -130,4 +174,4 @@ async function deleteCategory(id) {
   renderCategories();
 }
 
-export { renderCategories, openCategoryDialog, saveCategoryForm, deleteCategory, categoryIcon, categoryColor };
+export { renderCategories, openCategoryDialog, saveCategoryForm, deleteCategory, pickCategoryOption, categoryIcon, categoryColor };

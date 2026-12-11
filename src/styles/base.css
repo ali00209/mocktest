@@ -8,6 +8,7 @@
   --bad: #e03131;
   --warn: #b45309; /* 5:1 on white */
   --border: #dfe3ee;
+  --action: #4d7c0f; /* green for the main action in dialogs */
 }
 
 * { box-sizing: border-box; }
@@ -81,6 +82,8 @@ a { color: var(--primary); }
 }
 .btn.ghost { background: var(--card); color: var(--primary); }
 .btn.danger { background: var(--card); color: var(--bad); border-color: var(--bad); }
+.btn.submit { background: var(--action); border-color: var(--action); color: #fff; }
+.btn.neutral { background: #eef1f6; border-color: transparent; color: var(--text); }
 .btn.small { padding: 0.25rem 0.55rem; font-size: 0.85rem; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .pbtn:focus-visible {

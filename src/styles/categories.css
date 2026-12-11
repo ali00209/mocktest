@@ -1,6 +1,7 @@
 /* Category grid cards and the icon/colour pickers in the category dialog. */
 .category-card { border-top: 4px solid var(--cat-color, var(--primary)); }
 .category-head { display: flex; align-items: flex-start; gap: 0.75rem; }
+.category-icon .ico { width: 22px; height: 22px; color: var(--cat-color, var(--primary)); }
 .category-icon {
   flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center;
   font-size: 1.35rem; line-height: 1; border-radius: 10px;
@@ -16,19 +17,48 @@
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.45rem; line-height: 0; }
 .icon-btn .ico { width: 17px; height: 17px; }
 
-.cat-field { margin-bottom: 0.75rem; }
-.field-label { display: block; font-weight: 500; margin-bottom: 0.35rem; }
-.icon-input { width: 4.5rem; text-align: center; font-size: 1.15rem; }
-.icon-chips, .swatches { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+/* Category dialog (flat design): labelled fields with leading icons, icon grid, colour swatches. */
+dialog.category-dialog { width: min(480px, calc(100% - 2rem)); }
+.cat-head { border-bottom: none; padding-bottom: 0.25rem; }
+.cat-head h2 { font-size: 1.5rem; font-weight: 700; margin: 0; }
+.close-btn {
+  width: 2.25rem; height: 2.25rem; display: grid; place-items: center; padding: 0;
+  background: var(--bg); border: none; border-radius: 50%; color: var(--muted); cursor: pointer;
+}
+.close-btn .ico { width: 18px; height: 18px; }
+.cat-form { padding-top: 0.75rem; }
+.field-group { margin-bottom: 1.1rem; }
+.field-group .field-label { display: block; font-weight: 600; margin-bottom: 0.45rem; }
+.input-wrap { position: relative; }
+.input-wrap input {
+  width: 100%; padding: 0.7rem 0.95rem 0.7rem 2.8rem; font: inherit; color: var(--text);
+  background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+}
+.input-wrap .ico-start {
+  position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%);
+  width: 20px; height: 20px; color: var(--muted); pointer-events: none;
+}
+.field-group .meta { margin: 0.4rem 0 0 0.95rem; }
+
+.icon-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .icon-chip {
-  padding: 0.3rem 0.4rem; font-size: 1.05rem; line-height: 1.2;
-  background: var(--card); border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+  width: 3.4rem; height: 3.4rem; display: grid; place-items: center; padding: 0;
+  background: var(--card); color: var(--text); cursor: pointer;
+  border: 1px solid transparent; border-radius: 14px;
+  box-shadow: 0 4px 10px rgba(15, 20, 35, 0.08);
 }
-.icon-chip:hover { border-color: var(--primary); }
+.icon-chip .ico { width: 24px; height: 24px; }
+.icon-chip:hover { border-color: var(--border); }
+.icon-chip.is-selected { border-color: var(--action); color: var(--action); background: #f2f9e7; }
+
+.swatches { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 .swatch {
-  width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 8px; cursor: pointer;
-  border: 2px solid var(--card); background: var(--swatch); box-shadow: 0 0 0 1px var(--border);
+  width: 2.4rem; height: 2.4rem; padding: 0; cursor: pointer; border: none; border-radius: 50%;
+  background: var(--swatch);
 }
-.swatch:hover { box-shadow: 0 0 0 2px var(--primary); }
-.icon-chip:focus-visible, .swatch:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
-.color-input { width: 3rem; height: 2.5rem; padding: 0.15rem; }
+.swatch.is-selected { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--action); }
+.swatch:hover { box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--muted); }
+
+.icon-chip:focus-visible, .swatch:focus-visible, .close-btn:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+.cat-actions { gap: 0.75rem; margin-top: 1.5rem; }
+.cat-actions .btn { border-radius: 999px; padding: 0.8rem 1.25rem; font-size: 1rem; font-weight: 600; }

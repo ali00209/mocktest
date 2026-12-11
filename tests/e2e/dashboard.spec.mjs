@@ -92,15 +92,15 @@ test('category dialog creates a card with an icon, colour and row actions', asyn
   const dialog = page.locator('dialog.category-dialog[open]');
   await dialog.locator('input[name=name]').fill('Physics');
   await dialog.locator('input[name=code]').fill('PHY1');
-  await dialog.locator('input[name=icon]').fill('🧪');
-  await dialog.locator('[data-action=cat-color][data-color="#e8590c"]').click();
+  await dialog.locator('[data-action=cat-icon][data-icon=flask]').click();
+  await dialog.locator('[data-action=cat-color][data-color="#f97316"]').click();
   await dialog.locator('button[type=submit]').click();
   await expect(page.locator('dialog.category-dialog')).toBeHidden();
 
   const card = page.locator('.category-card', { hasText: 'Physics' });
   await expect(card).toBeVisible();
-  await expect(card.locator('.category-icon')).toHaveText('🧪');
-  await expect(card).toHaveCSS('border-top-color', 'rgb(232, 89, 12)');
+  await expect(card.locator('.category-icon use')).toHaveAttribute('href', '#icon-flask');
+  await expect(card).toHaveCSS('border-top-color', 'rgb(249, 115, 22)');
   await expect(card.getByRole('button', { name: 'Edit Physics' })).toBeVisible();
   await expect(card.getByRole('button', { name: 'Delete Physics' })).toBeVisible();
 });

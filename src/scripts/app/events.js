@@ -3,7 +3,7 @@ import { toast } from './dom.js';
 import { state, getQuiz, saveQuizzes, recordDeletion, recordDeletions } from './state.js';
 import { writeJSON } from './storage.js';
 import { askConfirm } from './dialogs.js';
-import { openCategoryDialog, saveCategoryForm, deleteCategory, renderCategories } from './categories.js';
+import { openCategoryDialog, saveCategoryForm, deleteCategory, renderCategories, pickCategoryOption } from './categories.js';
 import { openEditor, renderEditor, saveDraft, doImport, handleEditorChange } from './editor.js';
 import { renderDashboard, renderQuizList, importQuizFile, downloadJSON, slugify } from './dashboard.js';
 import { renderTake, go, currentQuestion, renderQuestion, updatePalette, handleTakeInput, submitTest, revealAnswer } from './take.js';
@@ -38,16 +38,8 @@ export function initEvents() {
     case 'step-next': state.editorStep = Math.min(3, state.editorStep + 1); return renderEditor();
     case 'step-prev': state.editorStep = Math.max(1, state.editorStep - 1); return renderEditor();
     case 'cat-delete': return deleteCategory(id);
-    case 'cat-icon': {
-      const input = el.closest('form')?.querySelector('input[name=icon]');
-      if (input) input.value = el.dataset.icon;
-      return;
-    }
-    case 'cat-color': {
-      const input = el.closest('form')?.querySelector('input[name=color]');
-      if (input) input.value = el.dataset.color;
-      return;
-    }
+    case 'cat-icon':
+    case 'cat-color': return pickCategoryOption(el);
 
     // editor
     case 'save': return saveDraft(false);
