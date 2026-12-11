@@ -4,7 +4,7 @@ import { state, getCategory, saveQuizzes } from './state.js';
 import { loadSession } from './session.js';
 import { newQuiz, validateQuestion } from './models.js';
 import { uid, esc, fmtDate } from './utils.js';
-import { hasSyncFile, syncStatusText, syncSupported } from './sync.js';
+import { categoryIcon } from './categories.js';
 
 function renderDashboard() {
   root.innerHTML = `
@@ -22,22 +22,11 @@ function renderDashboard() {
       <label>Category
         <select data-role="category-filter">
           <option value="">All categories</option>
-          ${state.categories.map((c) => `<option value="${c.id}" ${state.categoryFilter === c.id ? 'selected' : ''}>${esc(c.name)} (${esc(c.code)})</option>`).join('')}
+          ${state.categories.map((c) => `<option value="${c.id}" ${state.categoryFilter === c.id ? 'selected' : ''}>${esc(categoryIcon(c))} ${esc(c.name)} (${esc(c.code)})</option>`).join('')}
         </select>
       </label>
     </div>
-    <div id="quiz-list" class="grid-cards"></div>
-    <section class="card sync-card">
-      <h2>Sync across devices</h2>
-      <p class="meta">Keep this browser and another device in step with one backup file. Choose a file inside a folder your cloud drive already syncs (Dropbox, Google Drive, iCloud, Syncthing…). The app only writes to that file; your cloud drive does the copying.</p>
-      <div class="row wrap">
-        <button class="btn ghost" data-action="backup-download">Download backup</button>
-        <label class="btn ghost file-btn">Restore backup<input type="file" accept="application/json,.json" data-role="restore-backup" class="sr-only" /></label>
-        ${syncSupported() ? `<button class="btn ghost" data-action="sync-choose">${hasSyncFile() ? 'Change sync file…' : 'Choose sync file…'}</button>` : ''}
-        ${hasSyncFile() ? '<button class="btn ghost" data-action="sync-now">Sync now</button>' : ''}
-      </div>
-      <p class="meta" id="sync-status">${esc(syncStatusText())}</p>
-    </section>`;
+    <div id="quiz-list" class="grid-cards"></div>`;
   renderQuizList();
 }
 
@@ -63,7 +52,7 @@ function renderQuizList() {
         <h2>${esc(q.title || 'Untitled quiz')}</h2>
         <span class="badge ${q.status}">${q.status === 'published' ? 'Published' : 'Draft'}</span>
       </div>
-      <p class="meta">${cat ? `<span class="badge">${esc(cat.code)}</span> ${esc(cat.name)}` : '<span class="warn">No category</span>'}</p>
+      <p class="meta">${cat ? `<span aria-hidden="true">${esc(categoryIcon(cat))}</span> <span class="badge">${esc(cat.code)}</span> ${esc(cat.name)}` : '<span class="warn">No category</span>'}</p>
       <p class="meta">${q.questions.length} question(s) · ${q.settings.timeLimitMin ? `${q.settings.timeLimitMin} min` : 'No time limit'} · Updated ${fmtDate(q.updatedAt)}</p>
       ${q.description ? `<p>${esc(q.description)}</p>` : ''}
       <div class="row wrap">

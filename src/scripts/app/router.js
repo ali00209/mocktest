@@ -4,6 +4,7 @@ import { state, getQuiz } from './state.js';
 import { stopTimer, renderTake } from './take.js';
 import { renderResult } from './results.js';
 import { renderHistory } from './history.js';
+import { renderSettings } from './settings.js';
 import { renderCategories } from './categories.js';
 import { renderDashboard } from './dashboard.js';
 import { openEditor } from './editor.js';
@@ -19,6 +20,7 @@ function route() {
   if (page === 'take') return renderTake(id);
   if (page === 'result') return renderResult(id);
   if (page === 'history') return renderHistory();
+  if (page === 'settings') return renderSettings();
   if (page === 'categories') return renderCategories();
   if (page === 'edit' && !getQuiz(id)) return notFound();
   renderDashboard();

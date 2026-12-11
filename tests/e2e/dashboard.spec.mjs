@@ -5,17 +5,30 @@ test.beforeEach(async ({ page }) => {
   await seed(page);
 });
 
-test('top bar has three icon tabs and no Create quiz button', async ({ page }) => {
+test('top bar has four icon tabs and no Create quiz button', async ({ page }) => {
   await gotoDashboard(page);
   const nav = page.locator('.topbar nav a');
-  await expect(nav).toHaveCount(3);
+  await expect(nav).toHaveCount(4);
   await expect(nav.nth(0)).toHaveText(/Dashboard/);
   await expect(nav.nth(1)).toHaveText(/Categories/);
   await expect(nav.nth(2)).toHaveText(/Results/);
-  for (let i = 0; i < 3; i++) {
+  await expect(nav.nth(3)).toHaveText(/Settings/);
+  for (let i = 0; i < 4; i++) {
     await expect(nav.nth(i).locator('svg')).toHaveCount(1);
   }
   await expect(page.locator('.topbar').getByText('Create quiz')).toHaveCount(0);
+});
+
+test('sync controls live on Settings, not the dashboard', async ({ page }) => {
+  await gotoDashboard(page);
+  await expect(page.locator('#sync-status')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Download backup' })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await expect(page).toHaveURL(/settings\/?$/);
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Download backup' })).toBeVisible();
+  await expect(page.locator('#sync-status')).toBeVisible();
 });
 
 test('seeded quiz card renders with a Take test action', async ({ page }) => {
@@ -72,16 +85,24 @@ test('editing a quiz reopens the dialog with its title filled in', async ({ page
   await expect(dialog.locator('input[data-bind=title]')).toHaveValue('Cell biology mock 1');
 });
 
-test('category dialog creates a category that appears in the list', async ({ page }) => {
+test('category dialog creates a card with an icon, colour and row actions', async ({ page }) => {
   await page.goto('categories/');
   await expect(page.getByRole('button', { name: 'New category' })).toBeVisible();
   await page.getByRole('button', { name: 'New category' }).click();
   const dialog = page.locator('dialog.category-dialog[open]');
   await dialog.locator('input[name=name]').fill('Physics');
   await dialog.locator('input[name=code]').fill('PHY1');
+  await dialog.locator('input[name=icon]').fill('🧪');
+  await dialog.locator('[data-action=cat-color][data-color="#e8590c"]').click();
   await dialog.locator('button[type=submit]').click();
   await expect(page.locator('dialog.category-dialog')).toBeHidden();
-  await expect(page.locator('li.qitem', { hasText: 'Physics' })).toBeVisible();
+
+  const card = page.locator('.category-card', { hasText: 'Physics' });
+  await expect(card).toBeVisible();
+  await expect(card.locator('.category-icon')).toHaveText('🧪');
+  await expect(card).toHaveCSS('border-top-color', 'rgb(232, 89, 12)');
+  await expect(card.getByRole('button', { name: 'Edit Physics' })).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Delete Physics' })).toBeVisible();
 });
 
 test('categories page has no Dashboard button in the content area', async ({ page }) => {

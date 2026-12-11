@@ -10,6 +10,7 @@ import { renderTake, go, currentQuestion, renderQuestion, updatePalette, handleT
 import { saveSession, clearSession } from './session.js';
 import { moveResult, moveResultIncorrect, jumpToResultQuestion } from './results.js';
 import { renderHistory } from './history.js';
+import { renderSettings } from './settings.js';
 import { blankQuestion, readQuestionForm, validateQuestion } from './models.js';
 import { clone, uid } from './utils.js';
 import { route } from './router.js';
@@ -37,6 +38,16 @@ export function initEvents() {
     case 'step-next': state.editorStep = Math.min(3, state.editorStep + 1); return renderEditor();
     case 'step-prev': state.editorStep = Math.max(1, state.editorStep - 1); return renderEditor();
     case 'cat-delete': return deleteCategory(id);
+    case 'cat-icon': {
+      const input = el.closest('form')?.querySelector('input[name=icon]');
+      if (input) input.value = el.dataset.icon;
+      return;
+    }
+    case 'cat-color': {
+      const input = el.closest('form')?.querySelector('input[name=color]');
+      if (input) input.value = el.dataset.color;
+      return;
+    }
 
     // editor
     case 'save': return saveDraft(false);
@@ -88,9 +99,9 @@ export function initEvents() {
       downloadJSON(`${slugify(q.title)}.json`, { format: 'mocktest-quiz', version: 1, quiz: q });
       return;
     }
-    case 'backup-download': downloadBackup(); return;
-    case 'sync-choose': await chooseSyncFile(); return renderDashboard();
-    case 'sync-now': await syncNow(); return renderDashboard();
+    case 'backup-download': return downloadBackup();
+    case 'sync-choose': await chooseSyncFile(); return renderSettings();
+    case 'sync-now': await syncNow(); return renderSettings();
     case 'delete': {
       const q = getQuiz(id);
       if (!q) return;
@@ -213,7 +224,7 @@ document.addEventListener('change', async (e) => {
   if (el.id === 'import-quiz') return importQuizFile(el.files[0]);
   if (el.dataset.role === 'restore-backup') {
     await restoreBackupFile(el.files[0]);
-    return renderDashboard();
+    return renderSettings();
   }
   if (el.dataset.role === 'category-filter') {
     state.categoryFilter = el.value;
@@ -242,6 +253,7 @@ document.addEventListener('keydown', (e) => {
     if (page === '') renderDashboard();
     else if (page === 'categories') renderCategories();
     else if (page === 'history') renderHistory();
+    else if (page === 'settings') renderSettings();
   });
   // A page restored from the back/forward cache keeps its old DOM and state.
   // Re-run the router so a quit attempt starts fresh and an active one resumes.
