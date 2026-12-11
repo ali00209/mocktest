@@ -2,7 +2,7 @@ import { CATEGORIES_KEY, CODE_RE } from './config.js';
 import { toast } from './dom.js';
 import { state, getCategory, recordDeletion } from './state.js';
 import { writeJSON } from './storage.js';
-import { uid, esc } from './utils.js';
+import { uid } from './utils.js';
 import { askConfirm } from './dialogs.js';
 
 const ICONS = ['📘', '📐', '🧪', '🧬', '🌍', '💻', '🎨', '📚', '⚖️', '🩺'];
@@ -51,47 +51,43 @@ function fillCategoryCard(template, c) {
   return card;
 }
 
+// The dialog markup comes from CategoriesView.astro; this fills it in.
 function openCategoryDialog(id) {
   state.categoryEdit = id;
   const editingCat = id ? getCategory(id) : null;
   const icon = categoryIcon(editingCat);
   const color = editingCat ? categoryColor(editingCat) : COLORS[state.categories.length % COLORS.length];
-  state.catBody.innerHTML = `
-    <div class="dlg-head">
-      <h2>${editingCat ? 'Edit category' : 'New category'}</h2>
-      <button class="btn ghost small" data-action="cat-cancel" aria-label="Close">×</button>
-    </div>
-    <form id="cat-form" class="dlg-body">
-      <label>Name
-        <input name="name" maxlength="60" value="${esc(editingCat?.name ?? '')}" placeholder="e.g. Mathematics" />
-      </label>
-      <label>Code
-        <input name="code" maxlength="10" value="${esc(editingCat?.code ?? '')}" placeholder="e.g. MATH1" autocomplete="off" />
-      </label>
-      <p class="meta">Code: 2–10 letters or digits, unique. Codes are saved in uppercase.</p>
-      <div class="cat-field">
-        <span class="field-label">Icon</span>
-        <div class="row">
-          <input name="icon" class="icon-input" maxlength="8" value="${esc(icon)}" placeholder="${DEFAULT_ICON}" aria-label="Category icon" autocomplete="off" />
-          <div class="icon-chips" role="group" aria-label="Suggested icons">
-            ${ICONS.map((choice) => `<button type="button" class="icon-chip" data-action="cat-icon" data-icon="${choice}" aria-label="Use ${choice} as the icon">${choice}</button>`).join('')}
-          </div>
-        </div>
-      </div>
-      <div class="cat-field">
-        <span class="field-label">Colour</span>
-        <div class="row">
-          <input type="color" name="color" class="color-input" value="${color}" aria-label="Category colour" />
-          <div class="swatches" role="group" aria-label="Suggested colours">
-            ${COLORS.map((choice) => `<button type="button" class="swatch" data-action="cat-color" data-color="${choice}" style="--swatch:${choice}" aria-label="Use colour ${choice}" title="${choice}"></button>`).join('')}
-          </div>
-        </div>
-      </div>
-      <div class="dlg-actions">
-        <button class="btn ghost" type="button" data-action="cat-cancel">Cancel</button>
-        <button class="btn primary" type="submit">${editingCat ? 'Save changes' : 'Add category'}</button>
-      </div>
-    </form>`;
+
+  const dialog = document.getElementById('category-dialog-template').content.cloneNode(true);
+  dialog.querySelector('[data-field=heading]').textContent = editingCat ? 'Edit category' : 'New category';
+  dialog.querySelector('[name=name]').value = editingCat?.name ?? '';
+  dialog.querySelector('[name=code]').value = editingCat?.code ?? '';
+  const iconInput = dialog.querySelector('[name=icon]');
+  iconInput.value = icon;
+  iconInput.placeholder = DEFAULT_ICON;
+  dialog.querySelector('[name=color]').value = color;
+  dialog.querySelector('[data-field=submit]').textContent = editingCat ? 'Save changes' : 'Add category';
+
+  const chips = dialog.querySelector('[data-field=icon-chips]');
+  chips.append(...ICONS.map((choice) => {
+    const chip = document.getElementById('icon-chip-template').content.firstElementChild.cloneNode(true);
+    chip.dataset.icon = choice;
+    chip.textContent = choice;
+    chip.setAttribute('aria-label', `Use ${choice} as the icon`);
+    return chip;
+  }));
+
+  const swatches = dialog.querySelector('[data-field=swatches]');
+  swatches.append(...COLORS.map((choice) => {
+    const swatch = document.getElementById('swatch-template').content.firstElementChild.cloneNode(true);
+    swatch.dataset.color = choice;
+    swatch.style.setProperty('--swatch', choice);
+    swatch.setAttribute('aria-label', `Use colour ${choice}`);
+    swatch.title = choice;
+    return swatch;
+  }));
+
+  state.catBody.replaceChildren(dialog);
   state.catDlg.showModal();
   state.catBody.querySelector('input[name=name]').focus();
 }

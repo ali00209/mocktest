@@ -32,3 +32,46 @@
     <p class="meta" data-field="count"></p>
   </article>
 </template>
+
+<!-- The add/edit category dialog. categories.js clones these and fills them in. -->
+<template id="category-dialog-template">
+  <div class="dlg-head">
+    <h2 data-field="heading"></h2>
+    <button class="btn ghost small" data-action="cat-cancel" aria-label="Close">×</button>
+  </div>
+  <form id="cat-form" class="dlg-body">
+    <label>Name
+      <input name="name" maxlength="60" placeholder="e.g. Mathematics" />
+    </label>
+    <label>Code
+      <input name="code" maxlength="10" placeholder="e.g. MATH1" autocomplete="off" />
+    </label>
+    <p class="meta">Code: 2–10 letters or digits, unique. Codes are saved in uppercase.</p>
+    <div class="cat-field">
+      <span class="field-label">Icon</span>
+      <div class="row">
+        <input name="icon" class="icon-input" maxlength="8" aria-label="Category icon" autocomplete="off" />
+        <div class="icon-chips" role="group" aria-label="Suggested icons" data-field="icon-chips"></div>
+      </div>
+    </div>
+    <div class="cat-field">
+      <span class="field-label">Colour</span>
+      <div class="row">
+        <input type="color" name="color" class="color-input" aria-label="Category colour" />
+        <div class="swatches" role="group" aria-label="Suggested colours" data-field="swatches"></div>
+      </div>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn ghost" type="button" data-action="cat-cancel">Cancel</button>
+      <button class="btn primary" type="submit" data-field="submit"></button>
+    </div>
+  </form>
+</template>
+
+<template id="icon-chip-template">
+  <button type="button" class="icon-chip" data-action="cat-icon"></button>
+</template>
+
+<template id="swatch-template">
+  <button type="button" class="swatch" data-action="cat-color"></button>
+</template>
