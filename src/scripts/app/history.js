@@ -1,16 +1,28 @@
 import { BASE, TYPE_LABELS } from './config.js';
-import { root } from './dom.js';
+import { cloneTemplate } from './dom.js';
 import { state } from './state.js';
-import { esc, fmtDate } from './utils.js';
+import { fmtDate } from './utils.js';
 
+// The page markup comes from HistoryView.astro; this fills in the figures and rows.
 function renderHistory() {
   const total = state.attempts.length;
-  const avg = total ? Math.round(state.attempts.reduce((s, a) => s + a.percent, 0) / total) : 0;
-  const best = total ? Math.max(...state.attempts.map((a) => a.percent)) : 0;
+  const hasAttempts = total > 0;
+  document.getElementById('clear-history').hidden = !hasAttempts;
+  document.getElementById('history-content').hidden = !hasAttempts;
+  document.getElementById('history-empty').hidden = hasAttempts;
+  if (!hasAttempts) return;
+
+  const avg = Math.round(state.attempts.reduce((s, a) => s + a.percent, 0) / total);
+  const best = Math.max(...state.attempts.map((a) => a.percent));
   const withPass = state.attempts.filter((a) => a.passMark);
   const passRate = withPass.length
     ? Math.round((withPass.filter((a) => a.passed).length / withPass.length) * 100)
     : null;
+
+  document.getElementById('stat-total').textContent = String(total);
+  document.getElementById('stat-average').textContent = `${avg}%`;
+  document.getElementById('stat-best').textContent = `${best}%`;
+  document.getElementById('stat-pass').textContent = passRate === null ? '—' : `${passRate}%`;
 
   const byType = {};
   state.attempts.forEach((at) => at.results.forEach((r, i) => {
@@ -21,45 +33,24 @@ function renderHistory() {
     if (r.status === 'correct') byType[t].correct++;
   }));
 
-  root.innerHTML = `
-    <div class="page-head">
-      <h1>Results &amp; analytics</h1>
-      ${total ? '<button class="btn danger" data-action="clear-history">Clear history</button>' : ''}
-    </div>
-    ${total ? `
-      <section class="stats">
-        <div class="card stat"><span class="meta">Tests taken</span><strong>${total}</strong></div>
-        <div class="card stat"><span class="meta">Average score</span><strong>${avg}%</strong></div>
-        <div class="card stat"><span class="meta">Best score</span><strong>${best}%</strong></div>
-        <div class="card stat"><span class="meta">Pass rate</span><strong>${passRate === null ? '—' : `${passRate}%`}</strong></div>
-      </section>
-      <section class="card">
-        <h2>Accuracy by question type</h2>
-        <table class="table">
-          <thead><tr><th>Format</th><th>Correct</th><th>Accuracy</th></tr></thead>
-          <tbody>
-            ${Object.entries(byType).map(([t, v]) => `
-              <tr><td>${TYPE_LABELS[t]}</td><td>${v.correct} / ${v.total}</td><td>${Math.round((v.correct / v.total) * 100)}%</td></tr>`).join('')}
-          </tbody>
-        </table>
-      </section>
-      <section class="card">
-        <h2>Test history</h2>
-        <table class="table">
-          <thead><tr><th>Test</th><th>Date</th><th>Score</th><th>Result</th><th></th></tr></thead>
-          <tbody>
-            ${state.attempts.map((a) => `
-              <tr>
-                <td>${esc(a.title)}</td>
-                <td>${fmtDate(a.finishedAt)}</td>
-                <td>${a.percent}% (${a.earned}/${a.maxScore})</td>
-                <td>${a.passMark ? (a.passed ? 'Passed' : 'Not passed') : '—'}</td>
-                <td><a href="${BASE}result/?id=${a.id}">View</a></td>
-              </tr>`).join('')}
-          </tbody>
-        </table>
-      </section>`
-      : '<p class="empty">No tests taken yet. Take a published quiz to see your results here.</p>'}`;
+  document.getElementById('type-rows').replaceChildren(...Object.entries(byType).map(([t, v]) => {
+    const row = cloneTemplate('type-row-template');
+    row.querySelector('[data-field="type"]').textContent = TYPE_LABELS[t];
+    row.querySelector('[data-field="correct"]').textContent = `${v.correct} / ${v.total}`;
+    row.querySelector('[data-field="accuracy"]').textContent = `${Math.round((v.correct / v.total) * 100)}%`;
+    return row;
+  }));
+
+  document.getElementById('attempt-rows').replaceChildren(...state.attempts.map((a) => {
+    const row = cloneTemplate('attempt-row-template');
+    row.querySelector('[data-field="title"]').textContent = a.title;
+    row.querySelector('[data-field="date"]').textContent = fmtDate(a.finishedAt);
+    row.querySelector('[data-field="score"]').textContent = `${a.percent}% (${a.earned}/${a.maxScore})`;
+    row.querySelector('[data-field="result"]').textContent = a.passMark ? (a.passed ? 'Passed' : 'Not passed') : '—';
+    const view = row.querySelector('[data-field="view"]');
+    view.href = `${BASE}result/?id=${a.id}`;
+    return row;
+  }));
 }
 
 export { renderHistory };

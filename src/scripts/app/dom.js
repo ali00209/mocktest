@@ -3,6 +3,11 @@ import { esc } from './utils.js';
 
 export const root = document.getElementById('app');
 
+// Copies the element inside a <template> rendered by an Astro component.
+export function cloneTemplate(id) {
+  return document.getElementById(id).content.firstElementChild.cloneNode(true);
+}
+
 let toastTimer;
 export function toast(msg, isError = false) {
   const el = document.getElementById('toast');

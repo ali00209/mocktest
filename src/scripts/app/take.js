@@ -1,5 +1,5 @@
 import { ATTEMPTS_KEY, BASE, TYPE_LABELS, navigate } from './config.js';
-import { root, toast, notFound } from './dom.js';
+import { root, toast, notFound, cloneTemplate as fromTemplate } from './dom.js';
 import { state, getQuiz } from './state.js';
 import { saveSession, loadSession, clearSession } from './session.js';
 import { askConfirm } from './dialogs.js';
@@ -8,11 +8,6 @@ import { uid, clone, shuffle, fmtTime, norm, isAnswered } from './utils.js';
 import { formatCorrect } from './format.js';
 
 let timerId = null;
-
-// Copies one of the question templates in TakeTemplates.astro.
-function fromTemplate(id) {
-  return document.getElementById(id).content.firstElementChild.cloneNode(true);
-}
 
 function renderTake(id) {
   const quiz = getQuiz(id);

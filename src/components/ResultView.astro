@@ -1,0 +1,48 @@
+<!-- Markup for one test result. scripts/app/results.js fills the title, score, the
+     question-by-question viewer, and the card for the question on screen. -->
+<div class="page-head">
+  <div>
+    <h1 id="result-title"></h1>
+    <p class="meta" id="result-finished"></p>
+  </div>
+</div>
+<section class="card summary">
+  <div class="big" id="result-percent"></div>
+  <div>
+    <p><strong id="result-score"></strong></p>
+    <span class="badge" id="result-pass"></span>
+    <p class="meta" id="result-counts"></p>
+  </div>
+</section>
+<section id="result-viewer" aria-live="polite">
+  <div class="result-controls">
+    <div class="row result-nav">
+      <button class="btn ghost" data-action="result-prev">Previous</button>
+      <button class="btn ghost" data-action="result-next">Next</button>
+    </div>
+    <div class="row result-nav">
+      <button class="btn ghost" data-action="result-incorrect-prev">Previous incorrect</button>
+      <button class="btn ghost" data-action="result-incorrect-next">Next incorrect</button>
+    </div>
+    <form class="result-jump" id="result-goto-form" novalidate>
+      <label for="result-goto">Question</label>
+      <input id="result-goto" type="number" min="1" inputmode="numeric" />
+      <span class="meta" id="result-total"></span>
+      <button class="btn small" type="submit">Go</button>
+    </form>
+  </div>
+  <div id="result-card"></div>
+</section>
+
+<template id="result-question-template">
+  <section class="card result-q">
+    <div class="qhead">
+      <strong data-field="prompt"></strong>
+      <span class="badge" data-field="status"></span>
+    </div>
+    <p class="meta" data-field="kind"></p>
+    <p><strong>Your answer:</strong> <span data-field="answer"></span></p>
+    <p data-field="expected"><strong data-field="expected-label"></strong> <span data-field="expected-value"></span></p>
+    <p class="explain" data-field="explanation"><strong>Explanation:</strong> <span data-field="explanation-text"></span></p>
+  </section>
+</template>

@@ -1,27 +1,43 @@
 import { TYPE_LABELS } from './config.js';
-import { root, notFound } from './dom.js';
+import { notFound, cloneTemplate } from './dom.js';
 import { state } from './state.js';
-import { esc, fmtDate } from './utils.js';
+import { fmtDate } from './utils.js';
 import { formatAnswer, formatCorrect } from './format.js';
 
 const STATUS_LABELS = { correct: 'Correct', incorrect: 'Incorrect', unanswered: 'Unanswered', manual: 'Manual review' };
 
-function resultCardHTML(q, a, r, showExpl) {
-  return `
-    <section class="card result-q status-${r.status}">
-      <div class="qhead">
-        <strong>${esc(q.prompt)}</strong>
-        <span class="badge ${r.status}">${STATUS_LABELS[r.status]}</span>
-      </div>
-      <p class="meta">${TYPE_LABELS[q.type]} · ${r.max ? 'Auto-marked' : 'Not auto-marked'}</p>
-      <p><strong>Your answer:</strong> ${esc(formatAnswer(q, a) || '—')}</p>
-      ${q.type === 'essay'
-        ? (q.answer ? `<p><strong>Marking notes:</strong> ${esc(q.answer)}</p>` : '')
-        : `<p><strong>Correct answer:</strong> ${esc(formatCorrect(q))}</p>`}
-      ${showExpl && q.explanation ? `<p class="explain"><strong>Explanation:</strong> ${esc(q.explanation)}</p>` : ''}
-    </section>`;
+// Copies the question template in ResultView.astro and fills it for one answer.
+function resultCardNode(q, a, r, showExpl) {
+  const node = cloneTemplate('result-question-template');
+  node.classList.add(`status-${r.status}`);
+  const field = (name) => node.querySelector(`[data-field="${name}"]`);
+
+  field('prompt').textContent = q.prompt;
+  const status = field('status');
+  status.classList.add(r.status);
+  status.textContent = STATUS_LABELS[r.status];
+  field('kind').textContent = `${TYPE_LABELS[q.type]} · ${r.max ? 'Auto-marked' : 'Not auto-marked'}`;
+  field('answer').textContent = formatAnswer(q, a) || '—';
+
+  const expected = field('expected');
+  if (q.type === 'essay') {
+    if (q.answer) {
+      field('expected-label').textContent = 'Marking notes:';
+      field('expected-value').textContent = q.answer;
+    } else {
+      expected.remove();
+    }
+  } else {
+    field('expected-label').textContent = 'Correct answer:';
+    field('expected-value').textContent = formatCorrect(q);
+  }
+
+  if (showExpl && q.explanation) field('explanation-text').textContent = q.explanation;
+  else field('explanation').remove();
+  return node;
 }
 
+// The page markup comes from ResultView.astro; this fills it in for one attempt.
 function renderResult(id) {
   const at = state.attempts.find((x) => x.id === id);
   if (!at) return notFound('That result could not be found.');
@@ -30,22 +46,26 @@ function renderResult(id) {
   const counts = { correct: 0, incorrect: 0, unanswered: 0, manual: 0 };
   at.results.forEach((r) => { counts[r.status]++; });
 
-  root.innerHTML = `
-    <div class="page-head">
-      <div>
-        <h1>${esc(at.title)}</h1>
-        <p class="meta">Finished ${fmtDate(at.finishedAt)}${at.autoSubmitted ? ' · submitted automatically when time ran out' : ''}</p>
-      </div>
-    </div>
-    <section class="card summary">
-      <div class="big">${at.percent}%</div>
-      <div>
-        <p><strong>${at.earned} of ${at.maxScore} correct</strong></p>
-        ${at.passMark ? `<span class="badge ${at.passed ? 'ok' : 'bad'}">${at.passed ? 'Passed' : 'Not passed'} (pass mark ${at.passMark}%)</span>` : ''}
-        <p class="meta">Correct ${counts.correct} · Incorrect ${counts.incorrect} · Unanswered ${counts.unanswered}${counts.manual ? ` · Essays for manual review ${counts.manual}` : ''}</p>
-      </div>
-    </section>
-    <section id="result-viewer" aria-live="polite"></section>`;
+  document.getElementById('result-title').textContent = at.title;
+  document.getElementById('result-finished').textContent =
+    `Finished ${fmtDate(at.finishedAt)}${at.autoSubmitted ? ' · submitted automatically when time ran out' : ''}`;
+  document.getElementById('result-percent').textContent = `${at.percent}%`;
+  document.getElementById('result-score').textContent = `${at.earned} of ${at.maxScore} correct`;
+
+  const pass = document.getElementById('result-pass');
+  if (at.passMark) {
+    pass.textContent = `${at.passed ? 'Passed' : 'Not passed'} (pass mark ${at.passMark}%)`;
+    pass.classList.add(at.passed ? 'ok' : 'bad');
+  } else {
+    pass.remove();
+  }
+
+  document.getElementById('result-counts').textContent =
+    `Correct ${counts.correct} · Incorrect ${counts.incorrect} · Unanswered ${counts.unanswered}${counts.manual ? ` · Essays for manual review ${counts.manual}` : ''}`;
+
+  const total = at.questions.length;
+  document.getElementById('result-goto').max = String(total);
+  document.getElementById('result-total').textContent = `of ${total}`;
   renderResultCard();
 }
 
@@ -92,27 +112,6 @@ function renderResultCard() {
   const r = at.results[index];
   const incorrect = resultIncorrectIndexes();
 
-  if (!document.getElementById('result-card')) {
-    viewer.innerHTML = `
-      <div class="result-controls">
-        <div class="row result-nav">
-          <button class="btn ghost" data-action="result-prev">Previous</button>
-          <button class="btn ghost" data-action="result-next">Next</button>
-        </div>
-        <div class="row result-nav">
-          <button class="btn ghost" data-action="result-incorrect-prev">Previous incorrect</button>
-          <button class="btn ghost" data-action="result-incorrect-next">Next incorrect</button>
-        </div>
-        <form class="result-jump" id="result-goto-form" novalidate>
-          <label for="result-goto">Question</label>
-          <input id="result-goto" type="number" min="1" max="${total}" inputmode="numeric" value="${index + 1}" />
-          <span class="meta">of ${total}</span>
-          <button class="btn small" type="submit">Go</button>
-        </form>
-      </div>
-      <div id="result-card"></div>`;
-  }
-
   const setDisabled = (action, value) => {
     const el = document.querySelector(`[data-action="${action}"]`);
     if (el) el.disabled = value;
@@ -125,7 +124,7 @@ function renderResultCard() {
   setDisabled('result-incorrect-next', !incorrect.length);
 
   const card = document.getElementById('result-card');
-  if (card) card.innerHTML = resultCardHTML(q, at.answers[q.id] ?? null, r, at.showExplanations);
+  if (card) card.replaceChildren(resultCardNode(q, at.answers[q.id] ?? null, r, at.showExplanations));
 }
 
 export { renderResult, moveResult, moveResultIncorrect, jumpToResultQuestion };
