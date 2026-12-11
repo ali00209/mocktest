@@ -8,6 +8,11 @@ export function cloneTemplate(id) {
   return document.getElementById(id).content.firstElementChild.cloneNode(true);
 }
 
+// Copies everything inside a <template>, for templates with several top-level parts.
+export function cloneFragment(id) {
+  return document.getElementById(id).content.cloneNode(true);
+}
+
 let toastTimer;
 export function toast(msg, isError = false) {
   const el = document.getElementById('toast');

@@ -1,0 +1,224 @@
+<!-- The quiz editor dialog. scripts/app/editor.js clones these templates and fills
+     them in for the quiz being edited. Each [data-field] is a value that JavaScript sets. -->
+
+<template id="editor-shell-template">
+  <div class="dlg-head">
+    <h2 data-field="heading"></h2>
+    <button class="btn ghost small" data-action="close-editor" aria-label="Close">×</button>
+  </div>
+  <nav class="steps" aria-label="Quiz form steps">
+    <button type="button" class="step-tab" data-action="step" data-step="1">1. Details</button>
+    <button type="button" class="step-tab" data-action="step" data-step="2">2. Settings</button>
+    <button type="button" class="step-tab" data-action="step" data-step="3">3. Questions</button>
+  </nav>
+  <div class="dlg-body" data-field="body"></div>
+  <div class="dlg-foot">
+    <button class="btn ghost" data-action="step-prev">Back</button>
+    <span class="grow"></span>
+    <button class="btn ghost" data-action="save"></button>
+    <button class="btn ghost" data-action="unpublish">Unpublish</button>
+    <button class="btn primary" data-action="publish">Publish</button>
+    <button class="btn primary" data-action="step-next">Next</button>
+  </div>
+</template>
+
+<template id="details-step-template">
+  <div>
+    <label>Category (required)
+      <select data-bind="categoryId">
+        <option value="">Choose a category…</option>
+      </select>
+    </label>
+    <p class="warn" data-field="no-categories">No categories yet. Create one on the Categories page before saving this quiz.</p>
+    <label>Title
+      <input data-bind="title" placeholder="e.g. Biology mock test 1" />
+    </label>
+    <label>Description / instructions
+      <textarea data-bind="description" rows="3"></textarea>
+    </label>
+  </div>
+</template>
+
+<template id="settings-step-template">
+  <div>
+    <fieldset class="types">
+      <legend>Allowed question formats</legend>
+      <div data-field="type-switches"></div>
+    </fieldset>
+    <div class="grid2">
+      <label>Time limit (minutes, 0 = none)
+        <input type="number" min="0" data-setting="timeLimitMin" />
+      </label>
+      <label>Passing mark (%, 0 = none)
+        <input type="number" min="0" max="100" data-setting="passMark" />
+      </label>
+    </div>
+    <label>Show results
+      <select data-setting="feedbackMode">
+        <option value="end">At the end of the test</option>
+        <option value="onTheGo">On the go, after each question</option>
+      </select>
+    </label>
+    <div data-field="switches"></div>
+  </div>
+</template>
+
+<template id="questions-step-template">
+  <div>
+    <h3 data-field="heading"></h3>
+    <div data-field="list"></div>
+    <div data-field="editor"></div>
+    <details class="import-box" data-field="import-box">
+      <summary>Bulk import</summary>
+      <details>
+        <summary>Format guide</summary>
+        <pre>Q: What is the capital of France?
+- Berlin
+* Paris
+- Rome
+E: Paris has been the capital since 987.
+
+Q: Select the prime numbers.
+T: multiple
+* 2
+* 3
+- 4
+
+Q: The Earth is flat.
+A: False
+
+Q: Capital of Japan?
+T: short
+A: Tokyo | Tokio
+
+Q: The ___ is the powerhouse of the cell.
+A: mitochondria
+
+Q: Match each country to its capital.
+M: France | Paris
+M: Japan | Tokyo
+
+Q: Put these planets in order from the Sun.
+O: Mercury
+O: Venus
+O: Earth
+
+Q: Describe the water cycle.
+T: essay</pre>
+        <p class="meta">Lines: <code>Q:</code> question, <code>- </code> wrong option, <code>* </code> correct option, <code>A:</code> answer, <code>T:</code> type (single, multiple, tf, short, fill, matching, ordering, essay), <code>E:</code> explanation, <code>M:</code> matching pair, <code>O:</code> ordering item. Separate questions with a blank line.</p>
+      </details>
+      <label>Paste questions
+        <textarea id="import-text" rows="8"></textarea>
+      </label>
+      <div class="row"><button class="btn ghost" data-action="import">Import questions</button></div>
+      <div data-field="import-report"></div>
+    </details>
+  </div>
+</template>
+
+<template id="question-list-template"><ol class="qlist"></ol></template>
+<template id="empty-questions-template"><p class="empty">No questions yet. Add one below or paste questions in bulk.</p></template>
+<template id="question-item-template">
+  <li class="qitem">
+    <div class="qtext">
+      <strong data-field="title"></strong>
+      <div class="meta" data-field="type"></div>
+    </div>
+    <div class="row-actions">
+      <button class="btn small ghost" data-action="move-q" data-dir="-1">↑</button>
+      <button class="btn small ghost" data-action="move-q" data-dir="1">↓</button>
+      <button class="btn small ghost" data-action="edit-q">Edit</button>
+      <button class="btn small danger" data-action="del-q">Delete</button>
+    </div>
+  </li>
+</template>
+<template id="add-question-template">
+  <div class="row"><button class="btn primary" data-action="add-q">+ Add question</button></div>
+</template>
+<template id="no-formats-template">
+  <p class="warn">Enable at least one question format in the settings above before adding questions.</p>
+</template>
+
+<template id="import-report-template">
+  <div class="notice">
+    <p data-field="summary"></p>
+    <ul data-field="errors"></ul>
+  </div>
+</template>
+<template id="import-error-template"><li></li></template>
+
+<template id="question-form-template">
+  <form id="qform" class="qform">
+    <h3 data-field="heading"></h3>
+    <label>Format
+      <select name="type" data-role="type"></select>
+    </label>
+    <p class="guide" data-field="guide"></p>
+    <label>Question
+      <textarea name="prompt" rows="3"></textarea>
+    </label>
+
+    <div data-types="single multiple">
+      <label>Options (one per line)
+        <textarea name="options" rows="4"></textarea>
+      </label>
+      <label>
+        <span data-field="correct-label">Correct option number</span>
+        <input name="correct" />
+      </label>
+    </div>
+
+    <fieldset data-types="truefalse">
+      <legend>Correct answer</legend>
+      <label class="check"><input type="radio" name="tf" value="true" /> True</label>
+      <label class="check"><input type="radio" name="tf" value="false" /> False</label>
+    </fieldset>
+
+    <div data-types="short">
+      <label>Accepted answers (one per line)
+        <textarea name="accepted" rows="3"></textarea>
+      </label>
+    </div>
+
+    <div data-types="fill">
+      <label>Answers in gap order, separated by |
+        <input name="blanks" />
+      </label>
+    </div>
+
+    <div data-types="matching">
+      <label>Pairs, one per line as "Left | Right"
+        <textarea name="pairs" rows="4"></textarea>
+      </label>
+    </div>
+
+    <div data-types="ordering">
+      <label>Items in correct order, one per line
+        <textarea name="items" rows="4"></textarea>
+      </label>
+    </div>
+
+    <div data-types="essay">
+      <label>Marking notes (optional)
+        <textarea name="notes" rows="3"></textarea>
+      </label>
+    </div>
+
+    <label>Explanation (shown in results, optional)
+      <textarea name="explanation" rows="2"></textarea>
+    </label>
+    <div class="row">
+      <button class="btn primary" type="submit">Save question</button>
+      <button class="btn ghost" type="button" data-action="cancel-q">Cancel</button>
+    </div>
+  </form>
+</template>
+
+<template id="option-template"><option></option></template>
+
+<template id="switch-row-template">
+  <label class="switch-row">
+    <span class="switch"><input type="checkbox" role="switch" /><span class="track" aria-hidden="true"></span></span>
+    <span class="switch-label"></span>
+  </label>
+</template>
