@@ -5,6 +5,7 @@ export const QUIZZES_KEY = 'mocktest.quizzes.v1';
 export const ATTEMPTS_KEY = 'mocktest.attempts.v1';
 export const CATEGORIES_KEY = 'mocktest.categories.v1';
 export const SESSION_KEY = 'mocktest.session.v1';
+export const TOMBSTONES_KEY = 'mocktest.deleted.v1';
 
 export const CODE_RE = /^[A-Z0-9]{2,10}$/;
 

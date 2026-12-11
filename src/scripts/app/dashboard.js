@@ -4,6 +4,7 @@ import { state, getCategory, saveQuizzes } from './state.js';
 import { loadSession } from './session.js';
 import { newQuiz, validateQuestion } from './models.js';
 import { uid, esc, fmtDate } from './utils.js';
+import { hasSyncFile, syncStatusText, syncSupported } from './sync.js';
 
 function renderDashboard() {
   root.innerHTML = `
@@ -25,7 +26,18 @@ function renderDashboard() {
         </select>
       </label>
     </div>
-    <div id="quiz-list" class="grid-cards"></div>`;
+    <div id="quiz-list" class="grid-cards"></div>
+    <section class="card sync-card">
+      <h2>Sync across devices</h2>
+      <p class="meta">Keep this browser and another device in step with one backup file. Choose a file inside a folder your cloud drive already syncs (Dropbox, Google Drive, iCloud, Syncthing…). The app only writes to that file; your cloud drive does the copying.</p>
+      <div class="row wrap">
+        <button class="btn ghost" data-action="backup-download">Download backup</button>
+        <label class="btn ghost file-btn">Restore backup<input type="file" accept="application/json,.json" data-role="restore-backup" class="sr-only" /></label>
+        ${syncSupported() ? `<button class="btn ghost" data-action="sync-choose">${hasSyncFile() ? 'Change sync file…' : 'Choose sync file…'}</button>` : ''}
+        ${hasSyncFile() ? '<button class="btn ghost" data-action="sync-now">Sync now</button>' : ''}
+      </div>
+      <p class="meta" id="sync-status">${esc(syncStatusText())}</p>
+    </section>`;
   renderQuizList();
 }
 

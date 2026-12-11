@@ -1,6 +1,6 @@
 import { CATEGORIES_KEY, CODE_RE } from './config.js';
 import { root, toast } from './dom.js';
-import { state, getCategory } from './state.js';
+import { state, getCategory, recordDeletion } from './state.js';
 import { writeJSON } from './storage.js';
 import { uid, esc } from './utils.js';
 import { askConfirm } from './dialogs.js';
@@ -63,10 +63,11 @@ function saveCategoryForm(form) {
   if (state.categories.some((c) => c.code === code && c.id !== state.categoryEdit)) {
     return toast(`The code ${code} is already used.`, true);
   }
+  const updatedAt = new Date().toISOString();
   if (state.categoryEdit) {
-    state.categories = state.categories.map((c) => (c.id === state.categoryEdit ? { ...c, name, code } : c));
+    state.categories = state.categories.map((c) => (c.id === state.categoryEdit ? { ...c, name, code, updatedAt } : c));
   } else {
-    state.categories.push({ id: uid(), name, code });
+    state.categories.push({ id: uid(), name, code, updatedAt });
   }
   state.categoryEdit = null;
   if (writeJSON(CATEGORIES_KEY, state.categories)) toast('Category saved.');
@@ -82,6 +83,7 @@ async function deleteCategory(id) {
   }
   if (!(await askConfirm({ title: 'Delete category', message: `"${cat.name}" will be removed. Quizzes must be moved first, so none are using it.`, confirmLabel: 'Delete', danger: true }))) return;
   state.categories = state.categories.filter((c) => c.id !== id);
+  recordDeletion('categories', id);
   if (state.categoryEdit === id) state.categoryEdit = null;
   writeJSON(CATEGORIES_KEY, state.categories);
   renderCategories();

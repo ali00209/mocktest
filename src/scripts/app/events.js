@@ -1,9 +1,9 @@
-import { ATTEMPTS_KEY, navigate } from './config.js';
+import { ATTEMPTS_KEY, BASE, navigate } from './config.js';
 import { toast } from './dom.js';
-import { state, getQuiz, saveQuizzes } from './state.js';
+import { state, getQuiz, saveQuizzes, recordDeletion, recordDeletions } from './state.js';
 import { writeJSON } from './storage.js';
 import { askConfirm } from './dialogs.js';
-import { openCategoryDialog, saveCategoryForm, deleteCategory } from './categories.js';
+import { openCategoryDialog, saveCategoryForm, deleteCategory, renderCategories } from './categories.js';
 import { openEditor, renderEditor, saveDraft, doImport, handleEditorChange } from './editor.js';
 import { renderDashboard, renderQuizList, importQuizFile, downloadJSON, slugify } from './dashboard.js';
 import { renderTake, go, currentQuestion, renderQuestion, updatePalette, handleTakeInput, submitTest, revealAnswer } from './take.js';
@@ -13,6 +13,7 @@ import { renderHistory } from './history.js';
 import { blankQuestion, readQuestionForm, validateQuestion } from './models.js';
 import { clone, uid } from './utils.js';
 import { route } from './router.js';
+import { chooseSyncFile, downloadBackup, restoreBackupFile, syncNow } from './sync.js';
 
 
 
@@ -87,11 +88,15 @@ export function initEvents() {
       downloadJSON(`${slugify(q.title)}.json`, { format: 'mocktest-quiz', version: 1, quiz: q });
       return;
     }
+    case 'backup-download': downloadBackup(); return;
+    case 'sync-choose': await chooseSyncFile(); return renderDashboard();
+    case 'sync-now': await syncNow(); return renderDashboard();
     case 'delete': {
       const q = getQuiz(id);
       if (!q) return;
       if (!(await askConfirm({ title: 'Delete quiz', message: `"${q.title || 'Untitled quiz'}" and its results will be removed. This cannot be undone.`, confirmLabel: 'Delete', danger: true }))) return;
       state.quizzes = state.quizzes.filter((x) => x.id !== id);
+      recordDeletion('quizzes', id);
       saveQuizzes();
       return renderDashboard();
     }
@@ -99,6 +104,7 @@ export function initEvents() {
     // history
     case 'clear-history':
       if (!(await askConfirm({ title: 'Clear history', message: 'All test results will be deleted. This cannot be undone.', confirmLabel: 'Clear history', danger: true }))) return;
+      recordDeletions('attempts', state.attempts.map((a) => a.id));
       state.attempts = [];
       writeJSON(ATTEMPTS_KEY, state.attempts);
       return renderHistory();
@@ -202,9 +208,13 @@ document.addEventListener('input', (e) => {
   if (el.closest('#qcard')) handleTakeInput(el);
 });
 
-document.addEventListener('change', (e) => {
+document.addEventListener('change', async (e) => {
   const el = e.target;
   if (el.id === 'import-quiz') return importQuizFile(el.files[0]);
+  if (el.dataset.role === 'restore-backup') {
+    await restoreBackupFile(el.files[0]);
+    return renderDashboard();
+  }
   if (el.dataset.role === 'category-filter') {
     state.categoryFilter = el.value;
     return renderQuizList();
@@ -225,6 +235,13 @@ document.addEventListener('keydown', (e) => {
 
   window.addEventListener('beforeunload', (e) => {
     if (state.session) { e.preventDefault(); e.returnValue = ''; }
+  });
+  // A sync from the backup file can change the data while the page is open.
+  window.addEventListener('mocktest:synced', () => {
+    const page = location.pathname.slice(BASE.length).replace(/\/+$/, '').split('/')[0];
+    if (page === '') renderDashboard();
+    else if (page === 'categories') renderCategories();
+    else if (page === 'history') renderHistory();
   });
   // A page restored from the back/forward cache keeps its old DOM and state.
   // Re-run the router so a quit attempt starts fresh and an active one resumes.

@@ -4,8 +4,12 @@
 import { buildDialogs } from './app/dialogs.js';
 import { initEvents } from './app/events.js';
 import { markActiveNav, route } from './app/router.js';
+import { initSync } from './app/sync.js';
 
 buildDialogs({ onEditorClose: route, onCategoryClose: route });
 initEvents();
-markActiveNav();
-route();
+// Read the shared backup file (if one is connected) before the first render.
+initSync().finally(() => {
+  markActiveNav();
+  route();
+});
