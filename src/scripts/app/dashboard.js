@@ -1,32 +1,31 @@
 import { BASE } from './config.js';
-import { root, toast } from './dom.js';
+import { toast } from './dom.js';
 import { state, getCategory, saveQuizzes } from './state.js';
 import { loadSession } from './session.js';
 import { newQuiz, validateQuestion } from './models.js';
-import { uid, esc, fmtDate } from './utils.js';
+import { uid, fmtDate } from './utils.js';
 import { categoryIcon } from './categories.js';
 
+// The page markup comes from DashboardView.astro. This refreshes the parts
+// that depend on saved data: the search box, category filter, and quiz cards.
 function renderDashboard() {
-  root.innerHTML = `
-    <div class="page-head">
-      <h1>My quizzes</h1>
-      <div class="row">
-        <button class="btn primary" data-action="new-quiz">New quiz</button>
-        <label class="btn ghost file-btn">Import quiz (JSON)<input type="file" accept="application/json,.json" id="import-quiz" class="sr-only" /></label>
-      </div>
-    </div>
-    <div class="toolbar row wrap">
-      <label class="grow">Search
-        <input type="search" data-role="search" value="${esc(state.search)}" placeholder="Search by title" />
-      </label>
-      <label>Category
-        <select data-role="category-filter">
-          <option value="">All categories</option>
-          ${state.categories.map((c) => `<option value="${c.id}" ${state.categoryFilter === c.id ? 'selected' : ''}>${esc(categoryIcon(c))} ${esc(c.name)} (${esc(c.code)})</option>`).join('')}
-        </select>
-      </label>
-    </div>
-    <div id="quiz-list" class="grid-cards"></div>`;
+  const search = document.querySelector('[data-role=search]');
+  if (!search) return;
+  search.value = state.search;
+
+  const select = document.querySelector('[data-role=category-filter]');
+  const allOption = select.querySelector('option[value=""]');
+  select.replaceChildren(allOption, ...state.categories.map((c) => {
+    const option = document.createElement('option');
+    option.value = c.id;
+    option.textContent = `${categoryIcon(c)} ${c.name} (${c.code})`;
+    option.selected = state.categoryFilter === c.id;
+    return option;
+  }));
+
+  // Clear the file picker so the same file can be chosen again.
+  document.getElementById('import-quiz').value = '';
+
   renderQuizList();
 }
 

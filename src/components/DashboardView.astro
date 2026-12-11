@@ -1,0 +1,20 @@
+<!-- Markup for the dashboard (My quizzes). scripts/app/dashboard.js refreshes the
+     parts that depend on saved data: the search box, category filter, and quiz cards. -->
+<div class="page-head">
+  <h1>My quizzes</h1>
+  <div class="row">
+    <button class="btn primary" data-action="new-quiz">New quiz</button>
+    <label class="btn ghost file-btn">Import quiz (JSON)<input type="file" accept="application/json,.json" id="import-quiz" class="sr-only" /></label>
+  </div>
+</div>
+<div class="toolbar row wrap">
+  <label class="grow">Search
+    <input type="search" data-role="search" placeholder="Search by title" />
+  </label>
+  <label>Category
+    <select data-role="category-filter">
+      <option value="">All categories</option>
+    </select>
+  </label>
+</div>
+<div id="quiz-list" class="grid-cards"></div>
