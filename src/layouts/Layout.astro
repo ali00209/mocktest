@@ -33,7 +33,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         </a>
       </nav>
     </header>
-    <main id="app" class="container"></main>
+    <main id="app" class="container"><slot /></main>
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <QuizCard />
     <script>

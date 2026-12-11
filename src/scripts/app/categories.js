@@ -1,5 +1,5 @@
 import { CATEGORIES_KEY, CODE_RE } from './config.js';
-import { root, toast } from './dom.js';
+import { toast } from './dom.js';
 import { state, getCategory, recordDeletion } from './state.js';
 import { writeJSON } from './storage.js';
 import { uid, esc } from './utils.js';
@@ -26,41 +26,29 @@ function categoryColor(c) {
   return /^#[0-9a-f]{6}$/.test(value) ? value : colorFor(c?.id || c?.name || '');
 }
 
+// The page markup comes from CategoriesView.astro; this fills the category cards.
 function renderCategories() {
-  const cards = state.categories.map((c) => {
-    const used = state.quizzes.filter((q) => q.categoryId === c.id).length;
-    return `
-      <article class="card category-card" style="--cat-color:${categoryColor(c)}">
-        <div class="category-head">
-          <span class="category-icon" aria-hidden="true">${esc(categoryIcon(c))}</span>
-          <div class="category-title">
-            <h2>${esc(c.name)}</h2>
-            <span class="badge">${esc(c.code)}</span>
-          </div>
-          <div class="category-actions">
-            <button class="btn ghost icon-btn" data-action="cat-edit" data-id="${c.id}" aria-label="Edit ${esc(c.name)}" title="Edit">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-            </button>
-            <button class="btn danger icon-btn" data-action="cat-delete" data-id="${c.id}" aria-label="Delete ${esc(c.name)}" title="Delete">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
-            </button>
-          </div>
-        </div>
-        <p class="meta">${used} quiz${used === 1 ? '' : 'zes'}</p>
-      </article>`;
-  }).join('');
+  const grid = document.getElementById('cat-grid');
+  const empty = document.getElementById('cat-empty');
+  if (!grid) return;
+  const template = document.getElementById('category-card-template');
+  grid.replaceChildren(...state.categories.map((c) => fillCategoryCard(template, c)));
+  empty.hidden = state.categories.length > 0;
+}
 
-  root.innerHTML = `
-    <div class="page-head">
-      <div>
-        <h1>Categories</h1>
-        <p class="meta">Group quizzes and give each group its own icon and colour.</p>
-      </div>
-      <button class="btn primary" data-action="cat-new">New category</button>
-    </div>
-    ${state.categories.length
-      ? `<div class="grid-cards">${cards}</div>`
-      : '<section class="card"><p class="empty">No categories yet. Add one to start grouping quizzes.</p></section>'}`;
+function fillCategoryCard(template, c) {
+  const card = template.content.firstElementChild.cloneNode(true);
+  const used = state.quizzes.filter((q) => q.categoryId === c.id).length;
+  const field = (name) => card.querySelector(`[data-field="${name}"]`);
+  card.style.setProperty('--cat-color', categoryColor(c));
+  field('icon').textContent = categoryIcon(c);
+  field('name').textContent = c.name;
+  field('code').textContent = c.code;
+  field('count').textContent = `${used} quiz${used === 1 ? '' : 'zes'}`;
+  field('edit').setAttribute('aria-label', `Edit ${c.name}`);
+  field('delete').setAttribute('aria-label', `Delete ${c.name}`);
+  card.querySelectorAll('[data-action]').forEach((btn) => { btn.dataset.id = c.id; });
+  return card;
 }
 
 function openCategoryDialog(id) {
