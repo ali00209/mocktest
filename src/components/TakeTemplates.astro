@@ -1,0 +1,50 @@
+<!-- Parts of a question on the take page. scripts/app/take.js clones these and fills
+     them in for the current question, so the markup lives here, not in JavaScript strings. -->
+<template id="tpl-prompt"><p class="prompt"></p></template>
+<template id="tpl-choice">
+  <label class="opt">
+    <input name="a" />
+    <span class="opt-text"></span>
+  </label>
+</template>
+<template id="tpl-tf-choice">
+  <label class="opt">
+    <input type="radio" name="a" />
+    <span></span>
+  </label>
+</template>
+<template id="tpl-text-input"><input type="text" class="text-input" aria-label="Your answer" /></template>
+<template id="tpl-essay"><textarea class="essay" rows="12" aria-label="Your answer"></textarea></template>
+<template id="tpl-fill"><p class="prompt fill"></p></template>
+<template id="tpl-gap"><input class="gap" /></template>
+<template id="tpl-match-row">
+  <div class="match-row">
+    <span class="left"></span>
+    <select></select>
+  </div>
+</template>
+<template id="tpl-option"><option></option></template>
+<template id="tpl-order-note"><p class="meta">Use the arrows to put the items in order.</p></template>
+<template id="tpl-order-list"><ol class="order-list"></ol></template>
+<template id="tpl-order-item">
+  <li class="order-item">
+    <span class="pos"></span>
+    <span class="label"></span>
+    <button class="btn small ghost" data-action="move-item" data-dir="-1">↑</button>
+    <button class="btn small ghost" data-action="move-item" data-dir="1">↓</button>
+  </li>
+</template>
+<template id="tpl-feedback">
+  <div class="notice" role="status" tabindex="-1">
+    <strong></strong>
+    <p class="correct-answer">Correct answer: <span></span></p>
+    <p class="explain"><strong>Explanation:</strong> <span></span></p>
+  </div>
+</template>
+<template id="tpl-essay-feedback">
+  <div class="notice warn">
+    <strong>Essays are reviewed manually.</strong>
+    <p class="marking"><strong>Marking notes:</strong> <span></span></p>
+  </div>
+</template>
+<template id="tpl-palette-button"><button class="pbtn" data-action="goto"></button></template>

@@ -1,0 +1,36 @@
+<!-- Markup for the take page. scripts/app/take.js fills in the quiz title, timer,
+     progress, question navigator, and the current question. -->
+<div id="resume-notice" hidden>
+  <div class="notice ok row">Resumed your attempt. <button class="btn small ghost" data-action="restart">Start over</button></div>
+</div>
+<div class="card take-head">
+  <div>
+    <h1 id="take-title"></h1>
+    <p class="instructions" id="take-description" hidden></p>
+  </div>
+  <div class="timer" id="timer"></div>
+  <button class="btn ghost danger small" data-action="quit">Quit</button>
+  <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
+</div>
+<div class="take-layout">
+  <aside class="card palette" id="palette" aria-label="Question navigator">
+    <h2>Questions</h2>
+    <div class="pgrid" id="pgrid"></div>
+    <p class="legend" id="answered-count"></p>
+    <p class="legend">Green = answered · Orange border = marked for review</p>
+  </aside>
+  <section class="card" id="qcard">
+    <div class="qhead">
+      <span id="qposition"></span>
+      <span class="meta" id="qtype"></span>
+    </div>
+    <div class="qwrap" id="qwrap"></div>
+    <div id="qfeedback"></div>
+  </section>
+</div>
+<div class="row take-nav">
+  <button class="btn ghost" data-action="prev">Previous</button>
+  <button class="btn ghost" data-action="next">Next</button>
+  <button class="btn ghost" data-action="mark" id="mark-btn">Mark for review</button>
+  <button class="btn primary" data-action="submit">Submit test</button>
+</div>

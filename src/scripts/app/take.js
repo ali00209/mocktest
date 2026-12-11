@@ -4,10 +4,15 @@ import { state, getQuiz } from './state.js';
 import { saveSession, loadSession, clearSession } from './session.js';
 import { askConfirm } from './dialogs.js';
 import { writeJSON } from './storage.js';
-import { uid, esc, clone, shuffle, fmtTime, norm, isAnswered } from './utils.js';
+import { uid, clone, shuffle, fmtTime, norm, isAnswered } from './utils.js';
 import { formatCorrect } from './format.js';
 
 let timerId = null;
+
+// Copies one of the question templates in TakeTemplates.astro.
+function fromTemplate(id) {
+  return document.getElementById(id).content.firstElementChild.cloneNode(true);
+}
 
 function renderTake(id) {
   const quiz = getQuiz(id);
@@ -53,27 +58,12 @@ function renderTake(id) {
   if (restored) state.session = restored;
   saveSession();
 
-  root.innerHTML = `
-    ${restored ? '<div class="notice ok row">Resumed your attempt. <button class="btn small ghost" data-action="restart">Start over</button></div>' : ''}
-    <div class="card take-head">
-      <div>
-        <h1>${esc(snapshot.title)}</h1>
-        ${snapshot.description ? `<p class="instructions">${esc(snapshot.description)}</p>` : ''}
-      </div>
-      <div class="timer" id="timer"></div>
-      <button class="btn ghost danger small" data-action="quit">Quit</button>
-      <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
-    </div>
-    <div class="take-layout">
-      <aside class="card palette" id="palette" aria-label="Question navigator"></aside>
-      <section class="card" id="qcard"></section>
-    </div>
-    <div class="row take-nav">
-      <button class="btn ghost" data-action="prev">Previous</button>
-      <button class="btn ghost" data-action="next">Next</button>
-      <button class="btn ghost" data-action="mark" id="mark-btn">Mark for review</button>
-      <button class="btn primary" data-action="submit">Submit test</button>
-    </div>`;
+  // The page markup comes from TakeView.astro. Fill in this quiz's details.
+  document.getElementById('resume-notice').hidden = !restored;
+  document.getElementById('take-title').textContent = snapshot.title;
+  const description = document.getElementById('take-description');
+  description.hidden = !snapshot.description;
+  description.textContent = snapshot.description || '';
 
   renderQuestion();
   updatePalette();
@@ -84,71 +74,115 @@ function currentQuestion() {
   return state.session.quiz.questions[state.session.order[state.session.index]];
 }
 
-function answerInputsHTML(q) {
+function promptNode(q) {
+  const p = fromTemplate('tpl-prompt');
+  p.textContent = q.prompt;
+  return p;
+}
+
+// The question's answer controls, in the order they should appear.
+function answerNodes(q) {
   const ans = state.session.answers[q.id];
   const disp = state.session.display[q.id];
-  const prompt = `<p class="prompt">${esc(q.prompt)}</p>`;
+  const nodes = q.type === 'fill' ? [] : [promptNode(q)];
 
   switch (q.type) {
     case 'single':
     case 'multiple': {
       const order = disp ?? q.options.map((_, i) => i);
       const chosen = ans || [];
-      if (q.type === 'single') {
-        return prompt + order.map((i) => `
-        <label class="opt">
-          <input type="radio" name="a" value="${i}" ${chosen.includes(i) ? 'checked' : ''} />
-          <span class="opt-text">${esc(q.options[i])}</span>
-        </label>`).join('');
-      }
-      return prompt + order.map((i) => `
-        <label class="opt">
-          <input type="checkbox" name="a" value="${i}" ${chosen.includes(i) ? 'checked' : ''} />
-          <span class="opt-text">${esc(q.options[i])}</span>
-        </label>`).join('');
+      order.forEach((i) => {
+        const node = fromTemplate('tpl-choice');
+        const input = node.querySelector('input');
+        input.type = q.type === 'single' ? 'radio' : 'checkbox';
+        input.value = i;
+        input.checked = chosen.includes(i);
+        node.querySelector('.opt-text').textContent = q.options[i];
+        nodes.push(node);
+      });
+      return nodes;
     }
     case 'truefalse':
-      return prompt + [['true', 'True'], ['false', 'False']].map(([v, label]) => `
-        <label class="opt">
-          <input type="radio" name="a" value="${v}" ${ans === (v === 'true') ? 'checked' : ''} />
-          <span>${label}</span>
-        </label>`).join('');
-    case 'short':
-      return prompt + `<input type="text" class="text-input" aria-label="Your answer" value="${esc(ans ?? '')}" />`;
+      [['true', 'True'], ['false', 'False']].forEach(([value, label]) => {
+        const node = fromTemplate('tpl-tf-choice');
+        const input = node.querySelector('input');
+        input.value = value;
+        input.checked = ans === (value === 'true');
+        node.querySelector('span').textContent = label;
+        nodes.push(node);
+      });
+      return nodes;
+    case 'short': {
+      const input = fromTemplate('tpl-text-input');
+      input.value = ans ?? '';
+      nodes.push(input);
+      return nodes;
+    }
     case 'fill': {
+      // One paragraph with a gap input where each ___ sits in the prompt.
+      const p = fromTemplate('tpl-fill');
       const parts = q.prompt.split('___');
-      const body = parts.map((p, i) => esc(p) + (i < parts.length - 1
-        ? `<input class="gap" aria-label="Gap ${i + 1}" value="${esc((ans || [])[i] ?? '')}" />`
-        : '')).join('');
-      return `<p class="prompt fill">${body}</p>`;
+      parts.forEach((text, i) => {
+        p.append(text);
+        if (i < parts.length - 1) {
+          const gap = fromTemplate('tpl-gap');
+          gap.setAttribute('aria-label', `Gap ${i + 1}`);
+          gap.value = (ans || [])[i] ?? '';
+          p.append(gap);
+        }
+      });
+      return [p];
     }
     case 'matching':
-      return prompt + q.pairs.map((p, i) => `
-        <div class="match-row">
-          <span class="left">${esc(p.left)}</span>
-          <select data-left="${i}" aria-label="Match for ${esc(p.left)}">
-            <option value="">Choose…</option>
-            ${disp.map((r) => `<option value="${r}" ${ans && ans[i] === r ? 'selected' : ''}>${esc(q.pairs[r].right)}</option>`).join('')}
-          </select>
-        </div>`).join('');
+      q.pairs.forEach((pair, i) => {
+        const row = fromTemplate('tpl-match-row');
+        row.querySelector('.left').textContent = pair.left;
+        const select = row.querySelector('select');
+        select.dataset.left = i;
+        select.setAttribute('aria-label', `Match for ${pair.left}`);
+        const placeholder = fromTemplate('tpl-option');
+        placeholder.value = '';
+        placeholder.textContent = 'Choose…';
+        select.append(placeholder);
+        disp.forEach((r) => {
+          const option = fromTemplate('tpl-option');
+          option.value = r;
+          option.textContent = q.pairs[r].right;
+          option.selected = !!ans && ans[i] === r;
+          select.append(option);
+        });
+        nodes.push(row);
+      });
+      return nodes;
     case 'ordering': {
       const cur = ans || disp;
-      return prompt + `
-        <p class="meta">Use the arrows to put the items in order.</p>
-        <ol class="order-list">
-          ${cur.map((orig, pos) => `
-            <li class="order-item">
-              <span class="pos">${pos + 1}</span>
-              <span class="label">${esc(q.items[orig])}</span>
-              <button class="btn small ghost" data-action="move-item" data-pos="${pos}" data-dir="-1" aria-label="Move ${esc(q.items[orig])} up" ${pos === 0 ? 'disabled' : ''}>↑</button>
-              <button class="btn small ghost" data-action="move-item" data-pos="${pos}" data-dir="1" aria-label="Move ${esc(q.items[orig])} down" ${pos === cur.length - 1 ? 'disabled' : ''}>↓</button>
-            </li>`).join('')}
-        </ol>`;
+      nodes.push(fromTemplate('tpl-order-note'));
+      const list = fromTemplate('tpl-order-list');
+      cur.forEach((orig, pos) => {
+        const item = fromTemplate('tpl-order-item');
+        const label = q.items[orig];
+        item.querySelector('.pos').textContent = pos + 1;
+        item.querySelector('.label').textContent = label;
+        const [up, down] = item.querySelectorAll('button');
+        up.dataset.pos = pos;
+        up.setAttribute('aria-label', `Move ${label} up`);
+        up.disabled = pos === 0;
+        down.dataset.pos = pos;
+        down.setAttribute('aria-label', `Move ${label} down`);
+        down.disabled = pos === cur.length - 1;
+        list.append(item);
+      });
+      nodes.push(list);
+      return nodes;
     }
-    case 'essay':
-      return prompt + `<textarea class="essay" rows="12" aria-label="Your answer">${esc(ans ?? '')}</textarea>`;
+    case 'essay': {
+      const area = fromTemplate('tpl-essay');
+      area.value = ans ?? '';
+      nodes.push(area);
+      return nodes;
+    }
   }
-  return prompt;
+  return nodes;
 }
 
 function renderQuestion() {
@@ -156,32 +190,43 @@ function renderQuestion() {
   const n = state.session.order.length;
   const ans = state.session.answers[q.id] ?? null;
   const locked = !!state.session.checked[q.id];
-  document.getElementById('qcard').innerHTML = `
-    <div class="qhead">
-      <span>Question ${state.session.index + 1} of ${n}</span>
-      <span class="meta">${TYPE_LABELS[q.type]}</span>
-    </div>
-    <div class="qwrap" data-qid="${q.id}">${answerInputsHTML(q)}</div>
-    ${locked ? feedbackHTML(q, ans, gradeQuestion(q, ans), state.session.quiz.settings.showExplanations) : ''}`;
+
+  const wrap = document.getElementById('qwrap');
+  wrap.dataset.qid = q.id;
+  wrap.replaceChildren(...answerNodes(q));
   if (locked) {
-    document.querySelectorAll('#qcard .qwrap input, #qcard .qwrap select, #qcard .qwrap textarea, #qcard .qwrap button')
-      .forEach((el) => { el.disabled = true; });
+    wrap.querySelectorAll('input, select, textarea, button').forEach((el) => { el.disabled = true; });
   }
+  document.getElementById('qposition').textContent = `Question ${state.session.index + 1} of ${n}`;
+  document.getElementById('qtype').textContent = TYPE_LABELS[q.type];
+  const feedback = document.getElementById('qfeedback');
+  feedback.replaceChildren(...(locked
+    ? [feedbackNode(q, gradeQuestion(q, ans), state.session.quiz.settings.showExplanations)]
+    : []));
+
   const markBtn = document.getElementById('mark-btn');
   markBtn.textContent = state.session.marked[q.id] ? 'Unmark review' : 'Mark for review';
   markBtn.setAttribute('aria-pressed', String(!!state.session.marked[q.id]));
 }
 
-function feedbackHTML(q, a, r, showExpl) {
+function feedbackNode(q, r, showExpl) {
   if (q.type === 'essay') {
-    return `<div class="notice warn"><strong>Essays are reviewed manually.</strong>${q.answer ? `<p><strong>Marking notes:</strong> ${esc(q.answer)}</p>` : ''}</div>`;
+    const node = fromTemplate('tpl-essay-feedback');
+    if (q.answer) node.querySelector('.marking span').textContent = q.answer;
+    else node.querySelector('.marking').remove();
+    return node;
   }
   const ok = r.status === 'correct';
-  return `<div class="notice ${ok ? 'ok' : 'bad'}" role="status" tabindex="-1">
-    <strong>${ok ? 'Correct' : 'Incorrect'}</strong>
-    ${ok ? '' : `<p>Correct answer: ${esc(formatCorrect(q))}</p>`}
-    ${showExpl && q.explanation ? `<p class="explain"><strong>Explanation:</strong> ${esc(q.explanation)}</p>` : ''}
-  </div>`;
+  const node = fromTemplate('tpl-feedback');
+  node.classList.add(ok ? 'ok' : 'bad');
+  node.querySelector('strong').textContent = ok ? 'Correct' : 'Incorrect';
+  const correct = node.querySelector('.correct-answer');
+  if (ok) correct.remove();
+  else correct.querySelector('span').textContent = formatCorrect(q);
+  const explain = node.querySelector('.explain');
+  if (showExpl && q.explanation) explain.querySelector('span').textContent = q.explanation;
+  else explain.remove();
+  return node;
 }
 
 // On the go: reveal and lock a question's feedback. Returns true if it was revealed now.
@@ -193,31 +238,33 @@ function revealAnswer(q) {
   return true;
 }
 
-
 function updatePalette() {
   const palette = document.getElementById('palette');
   if (!palette || !state.session) return;
   let answered = 0;
-  const buttons = state.session.order.map((qi, pos) => {
+  const grid = document.getElementById('pgrid');
+  grid.replaceChildren(...state.session.order.map((qi, pos) => {
     const q = state.session.quiz.questions[qi];
     const isAns = isAnswered(state.session.answers[q.id]);
     if (isAns) answered++;
     const wrong = !!state.session.checked[q.id] && gradeQuestion(q, state.session.answers[q.id]).status === 'incorrect';
-    const cls = ['pbtn',
-      pos === state.session.index ? 'current' : '',
-      isAns ? 'answered' : '',
-      wrong ? 'wrong' : '',
-      state.session.marked[q.id] ? 'marked' : ''].join(' ');
-    return `<button class="${cls}" data-action="goto" data-pos="${pos}" aria-label="Question ${pos + 1}${isAns ? ', answered' : ''}${wrong ? ', incorrect' : ''}${state.session.marked[q.id] ? ', marked for review' : ''}">${pos + 1}</button>`;
-  }).join('');
+    const marked = !!state.session.marked[q.id];
+
+    const button = fromTemplate('tpl-palette-button');
+    button.textContent = pos + 1;
+    button.dataset.pos = pos;
+    button.classList.toggle('current', pos === state.session.index);
+    button.classList.toggle('answered', isAns);
+    button.classList.toggle('wrong', wrong);
+    button.classList.toggle('marked', marked);
+    button.setAttribute('aria-label', `Question ${pos + 1}${isAns ? ', answered' : ''}${wrong ? ', incorrect' : ''}${marked ? ', marked for review' : ''}`);
+    return button;
+  }));
+
   const total = state.session.order.length;
   const fill = document.getElementById('progress-fill');
   if (fill) fill.style.width = `${Math.round((answered / total) * 100)}%`;
-  palette.innerHTML = `
-    <h2>Questions</h2>
-    <div class="pgrid">${buttons}</div>
-    <p class="legend">${answered} of ${total} answered</p>
-    <p class="legend">Green = answered · Orange border = marked for review</p>`;
+  document.getElementById('answered-count').textContent = `${answered} of ${total} answered`;
 }
 
 function readAnswer(q, wrap) {
