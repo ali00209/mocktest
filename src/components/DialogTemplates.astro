@@ -1,0 +1,11 @@
+<!-- The confirmation dialog. dialogs.js askConfirm() clones this for each question it asks. -->
+<template id="confirm-template">
+  <form method="dialog">
+    <h2 data-field="title"></h2>
+    <p data-field="message"></p>
+    <div class="row">
+      <button class="btn ghost" value="cancel">Cancel</button>
+      <button class="btn" value="ok" data-field="ok"></button>
+    </div>
+  </form>
+</template>

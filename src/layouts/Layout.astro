@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import QuizCard from '../components/QuizCard.astro';
 import EditorTemplates from '../components/EditorTemplates.astro';
+import DialogTemplates from '../components/DialogTemplates.astro';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <!doctype html>
@@ -38,6 +39,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <QuizCard />
     <EditorTemplates />
+    <DialogTemplates />
     <script>
       import '../scripts/app.js';
     </script>

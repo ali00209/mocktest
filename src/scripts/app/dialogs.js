@@ -35,29 +35,17 @@ export function askConfirm({ title, message, confirmLabel = 'Confirm', danger = 
     confirmEl.className = 'confirm';
     document.body.appendChild(confirmEl);
   }
-  confirmEl.textContent = '';
-  const form = document.createElement('form');
-  form.method = 'dialog';
-  const h = document.createElement('h2');
-  h.textContent = title;
-  const p = document.createElement('p');
-  p.textContent = message;
-  const row = document.createElement('div');
-  row.className = 'row';
-  const cancel = document.createElement('button');
-  cancel.className = 'btn ghost';
-  cancel.value = 'cancel';
-  cancel.textContent = 'Cancel';
-  const ok = document.createElement('button');
+  // The dialog markup comes from DialogTemplates.astro.
+  const content = document.getElementById('confirm-template').content.cloneNode(true);
+  content.querySelector('[data-field=title]').textContent = title;
+  content.querySelector('[data-field=message]').textContent = message;
+  const ok = content.querySelector('[data-field=ok]');
   ok.className = danger ? 'btn danger-solid' : 'btn primary';
-  ok.value = 'ok';
   ok.textContent = confirmLabel;
-  row.append(cancel, ok);
-  form.append(h, p, row);
-  confirmEl.appendChild(form);
+  confirmEl.replaceChildren(content);
   return new Promise((resolve) => {
     confirmEl.addEventListener('close', () => resolve(confirmEl.returnValue === 'ok'), { once: true });
     confirmEl.showModal();
-    cancel.focus(); // the safe choice has focus by default
+    confirmEl.querySelector('button[value=cancel]').focus(); // the safe choice has focus by default
   });
 }
