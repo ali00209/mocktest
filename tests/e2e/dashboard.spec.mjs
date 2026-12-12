@@ -110,3 +110,36 @@ test('categories page has no Dashboard button in the content area', async ({ pag
   await expect(page.getByRole('button', { name: 'New category' })).toBeVisible();
   await expect(page.locator('#app a', { hasText: 'Dashboard' })).toHaveCount(0);
 });
+
+test('JSON bulk import adds valid questions and reports the rest', async ({ page }) => {
+  await gotoDashboard(page);
+  await page.getByRole('button', { name: 'New quiz' }).click();
+  const dialog = page.locator('dialog.editor-dialog[open]');
+  await dialog.locator('select[data-bind=categoryId]').selectOption('c2');
+  await dialog.locator('[data-action=step-next]').click();
+  await dialog.locator('[data-action=step-next]').click();
+  await dialog.getByText('Bulk import').click();
+  await dialog.locator('#import-text').fill('[{"type":"single","prompt":"1+1?","options":["1","2"],"correct":[2]},{"type":"essay"}]');
+  await dialog.locator('[data-action=import]').click();
+  await expect(dialog.locator('.notice')).toContainText('Added 1 question(s).');
+  await expect(dialog.locator('.notice')).toContainText('Question 2: Enter the question text.');
+  await expect(dialog.locator('.qlist li')).toHaveCount(1);
+});
+
+test('copy buttons in the format guide copy the plain text and JSON examples', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await gotoDashboard(page);
+  await page.getByRole('button', { name: 'New quiz' }).click();
+  const dialog = page.locator('dialog.editor-dialog[open]');
+  await dialog.locator('select[data-bind=categoryId]').selectOption('c2');
+  await dialog.locator('[data-action=step-next]').click();
+  await dialog.locator('[data-action=step-next]').click();
+  await dialog.getByText('Bulk import').click();
+  await dialog.getByText('Format guide').click();
+  await dialog.getByText('JSON format', { exact: true }).click();
+  await dialog.locator('[data-action=copy][data-target=guide-json]').click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('"type": "truefalse"');
+  await dialog.getByText('Plain text format', { exact: true }).click();
+  await dialog.locator('[data-action=copy][data-target=guide-text]').click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('* Paris');
+});

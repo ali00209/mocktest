@@ -2,7 +2,7 @@ import { TYPE_LABELS, TYPE_GUIDE } from './config.js';
 import { toast, cloneTemplate, cloneFragment } from './dom.js';
 import { state, getQuiz, getCategory, saveQuizzes } from './state.js';
 import { clone } from './utils.js';
-import { newQuiz, blankQuestion, readQuestionForm, parseImport } from './models.js';
+import { newQuiz, blankQuestion, readQuestionForm, parseImport, parseJsonImport } from './models.js';
 
 // The dialog markup comes from EditorTemplates.astro. These helpers clone the
 // templates and fill in the parts that depend on the quiz being edited.
@@ -157,6 +157,7 @@ function questionsStep() {
 
   setField(frag, 'heading', `Questions (${questions.length})`);
 
+  frag.querySelector('[data-field=list-box] > summary').textContent = `Added questions (${questions.length})`;
   const list = frag.querySelector('[data-field=list]');
   if (questions.length) {
     const ol = cloneTemplate('question-list-template');
@@ -237,7 +238,8 @@ function saveDraft(publish) {
 function doImport() {
   const text = state.importText.trim();
   if (!text) return toast('Paste some questions first.', true);
-  const { questions, errors } = parseImport(text);
+  // Input that starts with [ or { is read as JSON; anything else as the text format.
+  const { questions, errors } = /^[\[{]/.test(text) ? parseJsonImport(text) : parseImport(text);
   state.draft.questions.push(...questions);
   state.importReport = { added: questions.length, errors };
   if (questions.length) state.importText = '';

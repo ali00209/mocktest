@@ -23,6 +23,17 @@ export function toast(msg, isError = false) {
   toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
 }
 
+// Copies the text of the element with the given id to the clipboard.
+export async function copyText(id) {
+  const text = document.getElementById(id)?.textContent ?? '';
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Copied to clipboard.');
+  } catch {
+    toast('Could not copy. Select the text and copy it by hand.', true);
+  }
+}
+
 export function notFound(message = 'That page could not be found.') {
   root.innerHTML = `
     <div class="card">
