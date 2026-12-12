@@ -48,3 +48,5 @@ dialog.category-dialog { width: min(520px, calc(100% - 2rem)); }
 .guide-accordion > summary { font-weight: 600; }
 .icon-btn { display: inline-flex; align-items: center; gap: 0.35rem; }
 .icon-btn .ico { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.question-accordion { margin: 0.5rem 0; }
+.question-accordion > summary { font-weight: 600; }

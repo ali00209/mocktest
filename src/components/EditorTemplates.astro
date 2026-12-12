@@ -66,7 +66,10 @@
 <template id="questions-step-template">
   <div>
     <h3 data-field="heading"></h3>
-    <div data-field="list"></div>
+    <details class="question-accordion" data-field="list-box" open>
+      <summary>Added questions</summary>
+      <div data-field="list"></div>
+    </details>
     <div data-field="editor"></div>
     <details class="import-box" data-field="import-box">
       <summary>Bulk import</summary>

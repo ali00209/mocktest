@@ -157,6 +157,7 @@ function questionsStep() {
 
   setField(frag, 'heading', `Questions (${questions.length})`);
 
+  frag.querySelector('[data-field=list-box] > summary').textContent = `Added questions (${questions.length})`;
   const list = frag.querySelector('[data-field=list]');
   if (questions.length) {
     const ol = cloneTemplate('question-list-template');
