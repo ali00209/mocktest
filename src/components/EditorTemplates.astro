@@ -132,7 +132,18 @@ T: essay</pre>
 &#93;</pre>
         </div>
         <p class="meta">Lines: <code>Q:</code> question, <code>- </code> wrong option, <code>* </code> correct option, <code>A:</code> answer, <code>T:</code> type (single, multiple, tf, short, fill, matching, ordering, essay), <code>E:</code> explanation, <code>M:</code> matching pair, <code>O:</code> ordering item. Separate questions with a blank line.</p>
-        <p class="meta">JSON: an array of questions (or an object with a <code>questions</code> array). Each question needs <code>type</code> and <code>prompt</code>. Add <code>options</code> and <code>correct</code> (option numbers, starting at 1) for single and multiple; <code>answer</code> (true or false) for truefalse; <code>accepted</code> for short; <code>answers</code> for fill; <code>pairs</code> for matching; <code>items</code> for ordering; <code>notes</code> for essay. <code>explanation</code> is optional.</p>
+        <div class="guide-block">
+          <p class="meta">JSON: send an array of questions, or an object with a <code>questions</code> array. Every question needs <code>type</code> and <code>prompt</code>. <code>explanation</code> is optional for all types.</p>
+          <ul class="meta">
+            <li><code>single</code>, <code>multiple</code>: <code>options</code> (list), <code>correct</code> (option numbers starting at 1, e.g. <code>[2]</code>; one number for single)</li>
+            <li><code>truefalse</code>: <code>answer</code> (<code>true</code> or <code>false</code>)</li>
+            <li><code>short</code>: <code>accepted</code> (list of accepted answers)</li>
+            <li><code>fill</code>: <code>answers</code> (one per <code>___</code> gap, in order)</li>
+            <li><code>matching</code>: <code>pairs</code> (list of &#123;"left": "...", "right": "..."&#125;)</li>
+            <li><code>ordering</code>: <code>items</code> (list in the correct order)</li>
+            <li><code>essay</code>: <code>notes</code> (optional marking notes)</li>
+          </ul>
+        </div>
       </details>
       <label>Paste questions (text or JSON)
         <textarea id="import-text" rows="8"></textarea>
