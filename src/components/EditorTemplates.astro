@@ -72,14 +72,15 @@
       <summary>Bulk import</summary>
       <details>
         <summary>Format guide</summary>
-        <div class="guide-block">
-          <div class="guide-head">
-            <span>Plain text</span>
+        <details class="guide-accordion">
+          <summary>Plain text format</summary>
+          <div class="guide-block">
+            <div class="guide-head">
             <button type="button" class="btn small ghost icon-btn" data-action="copy" data-target="guide-text" aria-label="Copy plain text format" title="Copy plain text format">
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copy
             </button>
-          </div>
-          <pre id="guide-text">Q: What is the capital of France?
+            </div>
+            <pre id="guide-text">Q: What is the capital of France?
 - Berlin
 * Paris
 - Rome
@@ -112,15 +113,18 @@ O: Earth
 
 Q: Describe the water cycle.
 T: essay</pre>
-        </div>
-        <div class="guide-block">
-          <div class="guide-head">
-            <span>JSON</span>
+          </div>
+          <p class="meta">Lines: <code>Q:</code> question, <code>- </code> wrong option, <code>* </code> correct option, <code>A:</code> answer, <code>T:</code> type (single, multiple, tf, short, fill, matching, ordering, essay), <code>E:</code> explanation, <code>M:</code> matching pair, <code>O:</code> ordering item. Separate questions with a blank line.</p>
+        </details>
+        <details class="guide-accordion">
+          <summary>JSON format</summary>
+          <div class="guide-block">
+            <div class="guide-head">
             <button type="button" class="btn small ghost icon-btn" data-action="copy" data-target="guide-json" aria-label="Copy JSON format" title="Copy JSON format">
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Copy
             </button>
-          </div>
-          <pre id="guide-json">&#91;
+            </div>
+            <pre id="guide-json">&#91;
   &#123;"type": "single", "prompt": "What is the capital of France?", "options": ["Berlin", "Paris", "Rome"], "correct": [2], "explanation": "Paris has been the capital since 987."&#125;,
   &#123;"type": "multiple", "prompt": "Select the prime numbers.", "options": ["2", "3", "4"], "correct": [1, 2]&#125;,
   &#123;"type": "truefalse", "prompt": "The Earth is flat.", "answer": false&#125;,
@@ -130,9 +134,7 @@ T: essay</pre>
   &#123;"type": "ordering", "prompt": "Put these planets in order from the Sun.", "items": ["Mercury", "Venus", "Earth"]&#125;,
   &#123;"type": "essay", "prompt": "Describe the water cycle.", "notes": ""&#125;
 &#93;</pre>
-        </div>
-        <p class="meta">Lines: <code>Q:</code> question, <code>- </code> wrong option, <code>* </code> correct option, <code>A:</code> answer, <code>T:</code> type (single, multiple, tf, short, fill, matching, ordering, essay), <code>E:</code> explanation, <code>M:</code> matching pair, <code>O:</code> ordering item. Separate questions with a blank line.</p>
-        <div class="guide-block">
+          </div>
           <p class="meta">JSON: send an array of questions, or an object with a <code>questions</code> array. Every question needs <code>type</code> and <code>prompt</code>. <code>explanation</code> is optional for all types.</p>
           <ul class="meta">
             <li><code>single</code>, <code>multiple</code>: <code>options</code> (list), <code>correct</code> (option numbers starting at 1, e.g. <code>[2]</code>; one number for single)</li>
@@ -143,7 +145,7 @@ T: essay</pre>
             <li><code>ordering</code>: <code>items</code> (list in the correct order)</li>
             <li><code>essay</code>: <code>notes</code> (optional marking notes)</li>
           </ul>
-        </div>
+        </details>
       </details>
       <label>Paste questions (text or JSON)
         <textarea id="import-text" rows="8"></textarea>

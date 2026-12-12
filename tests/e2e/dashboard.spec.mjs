@@ -136,8 +136,10 @@ test('copy buttons in the format guide copy the plain text and JSON examples', a
   await dialog.locator('[data-action=step-next]').click();
   await dialog.getByText('Bulk import').click();
   await dialog.getByText('Format guide').click();
+  await dialog.getByText('JSON format', { exact: true }).click();
   await dialog.locator('[data-action=copy][data-target=guide-json]').click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('"type": "truefalse"');
+  await dialog.getByText('Plain text format', { exact: true }).click();
   await dialog.locator('[data-action=copy][data-target=guide-text]').click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('* Paris');
 });
