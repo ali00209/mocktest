@@ -52,7 +52,7 @@ Restoring merges rather than replaces: records are matched by `id` and the newes
 2. In the repository settings, under Pages, choose **GitHub Actions** as the source.
 3. Push to `main`. The workflow in `.github/workflows/deploy.yml` builds and publishes the site.
 
-Each screen is a real path: `/` (dashboard), `new/`, `edit/?id=…`, `take/?id=…`, `result/?id=…`, `history/`, `categories/` and `settings/`. Each path is a built page, so direct links and reloads work on GitHub Pages without extra configuration.
+Each screen is a real path: `/` (dashboard of categories), `category/?id=…` (a category's quizzes), `new/?category=…`, `edit/?id=…`, `take/?id=…`, `result/?id=…`, `history/` and `settings/`. Each path is a built page, so direct links and reloads work on GitHub Pages without extra configuration.
 
 ## Known limits
 - Data is per browser unless a sync file is connected. Clearing site data removes quizzes and results.

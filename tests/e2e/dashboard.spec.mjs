@@ -5,15 +5,14 @@ test.beforeEach(async ({ page }) => {
   await seed(page);
 });
 
-test('top bar has four icon tabs and no Create quiz button', async ({ page }) => {
+test('top bar has three icon tabs and no Create quiz button', async ({ page }) => {
   await gotoDashboard(page);
   const nav = page.locator('.topbar nav a');
-  await expect(nav).toHaveCount(4);
+  await expect(nav).toHaveCount(3);
   await expect(nav.nth(0)).toHaveText(/Dashboard/);
-  await expect(nav.nth(1)).toHaveText(/Categories/);
-  await expect(nav.nth(2)).toHaveText(/Results/);
-  await expect(nav.nth(3)).toHaveText(/Settings/);
-  for (let i = 0; i < 4; i++) {
+  await expect(nav.nth(1)).toHaveText(/Results/);
+  await expect(nav.nth(2)).toHaveText(/Settings/);
+  for (let i = 0; i < 3; i++) {
     await expect(nav.nth(i).locator('svg')).toHaveCount(1);
   }
   await expect(page.locator('.topbar').getByText('Create quiz')).toHaveCount(0);
@@ -44,7 +43,7 @@ test('New quiz opens the editor dialog on the Details step', async ({ page }) =>
   const dialog = page.locator('dialog.editor-dialog[open]');
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('.step-tab[aria-selected="true"]')).toContainText('Details');
-  await expect(page).toHaveURL(new RegExp(`${BASE_PATH}$`));
+  await expect(page).toHaveURL(new RegExp(`${BASE_PATH}category/\\?id=c1$`));
 });
 
 test('editor steps run Details, Settings, Questions and back again', async ({ page }) => {
@@ -64,7 +63,6 @@ test('publishing from the dialog closes it and shows the quiz card', async ({ pa
   await gotoDashboard(page);
   await page.getByRole('button', { name: 'New quiz' }).click();
   const dialog = page.locator('dialog.editor-dialog[open]');
-  await dialog.locator('select[data-bind=categoryId]').selectOption('c2');
   await dialog.locator('input[data-bind=title]').fill('Algebra mock 1');
   await dialog.locator('[data-action=step-next]').click();
   await dialog.locator('[data-action=step-next]').click();
@@ -86,7 +84,7 @@ test('editing a quiz reopens the dialog with its title filled in', async ({ page
 });
 
 test('category dialog creates a card with an icon, colour and row actions', async ({ page }) => {
-  await page.goto('categories/');
+  await page.goto('');
   await expect(page.getByRole('button', { name: 'New category' })).toBeVisible();
   await page.getByRole('button', { name: 'New category' }).click();
   const dialog = page.locator('dialog.category-dialog[open]');
@@ -105,8 +103,15 @@ test('category dialog creates a card with an icon, colour and row actions', asyn
   await expect(card.getByRole('button', { name: 'Delete Physics' })).toBeVisible();
 });
 
-test('categories page has no Dashboard button in the content area', async ({ page }) => {
-  await page.goto('categories/');
+test('dashboard lists categories and opens a category page with its quizzes', async ({ page }) => {
+  await page.goto('');
+  await page.locator('.category-card', { hasText: 'BIO1' }).first().locator('a.category-head').click();
+  await expect(page).toHaveURL(/category\/\?id=/);
+  await expect(page.getByRole('button', { name: 'New quiz' })).toBeVisible();
+});
+
+test('dashboard has no Dashboard button in the content area', async ({ page }) => {
+  await page.goto('');
   await expect(page.getByRole('button', { name: 'New category' })).toBeVisible();
   await expect(page.locator('#app a', { hasText: 'Dashboard' })).toHaveCount(0);
 });

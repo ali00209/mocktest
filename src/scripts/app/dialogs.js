@@ -8,9 +8,10 @@ export function buildDialogs({ onEditorClose, onCategoryClose } = {}) {
   state.editorBody.className = 'dlg-root';
   state.editorDlg.appendChild(state.editorBody);
   state.editorDlg.addEventListener('close', () => {
+    const categoryId = state.draft?.categoryId || state.categoryPage;
     state.draft = null;
     state.editing = null;
-    if (/\/(new|edit)\/$/.test(location.pathname)) history.replaceState(null, '', BASE);
+    if (/\/(new|edit)\/$/.test(location.pathname)) history.replaceState(null, '', `${BASE}category/?id=${categoryId}`);
     onEditorClose?.();
   });
 

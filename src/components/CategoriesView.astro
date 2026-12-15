@@ -2,8 +2,8 @@
      fills #cat-grid with a clone of the card template below for each category. -->
 <div class="page-head">
   <div>
-    <h1>Categories</h1>
-    <p class="meta">Group quizzes and give each group its own icon and colour.</p>
+    <h1>Dashboard</h1>
+    <p class="meta">Pick a category to create and take its quizzes.</p>
   </div>
   <button class="btn primary" data-action="cat-new">New category</button>
 </div>
@@ -14,13 +14,13 @@
 
 <template id="category-card-template">
   <article class="card category-card">
-    <div class="category-head">
+    <a class="category-head" data-field="open">
       <span class="category-icon" aria-hidden="true" data-field="icon"></span>
       <div class="category-title">
         <h2 data-field="name"></h2>
         <span class="badge" data-field="code"></span>
       </div>
-    </div>
+    </a>
     <div class="category-foot">
       <p class="meta" data-field="count"></p>
     <div class="category-actions">

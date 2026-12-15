@@ -14,7 +14,7 @@ async function gotoSettings(page) {
 }
 
 async function gotoDashboard(page) {
-  await page.goto('');
+  await page.goto('category/?id=c1');
   await page.waitForSelector('#quiz-list');
 }
 

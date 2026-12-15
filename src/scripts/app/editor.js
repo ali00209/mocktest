@@ -28,9 +28,9 @@ function switchNode(dataKey, dataValue, label, on) {
   return node;
 }
 
-function openEditor(quizId) {
+function openEditor(quizId, categoryId = '') {
   if (quizId && !getQuiz(quizId)) return toast('That quiz could not be found.', true);
-  state.draft = quizId ? clone(getQuiz(quizId)) : newQuiz();
+  state.draft = quizId ? clone(getQuiz(quizId)) : { ...newQuiz(), categoryId };
   state.editing = null;
   state.importReport = null;
   state.editorStep = 1;
@@ -40,9 +40,6 @@ function openEditor(quizId) {
 
 function detailsStep() {
   const frag = cloneFragment('details-step-template');
-  const select = frag.querySelector('[data-bind=categoryId]');
-  select.append(...state.categories.map((c) => optionNode(c.id, `${c.name} (${c.code})`, state.draft.categoryId === c.id)));
-  frag.querySelector('[data-field=no-categories]').hidden = state.categories.length > 0;
   frag.querySelector('[data-bind=title]').value = state.draft.title;
   frag.querySelector('[data-bind=description]').value = state.draft.description;
   return frag;
@@ -58,7 +55,28 @@ function settingsStep() {
   );
   frag.querySelector('[data-setting=timeLimitMin]').value = String(s.timeLimitMin);
   frag.querySelector('[data-setting=passMark]').value = String(s.passMark);
-  frag.querySelector('[data-setting=feedbackMode]').value = s.feedbackMode === 'onTheGo' ? 'onTheGo' : 'end';
+  const select = frag.querySelector('[data-setting=feedbackMode]');
+  select.value = s.feedbackMode === 'onTheGo' ? 'onTheGo' : 'end';
+  select.tabIndex = -1;
+  const cards = frag.querySelector('[data-field=feedback-cards]');
+  cards.setAttribute('role', 'radiogroup');
+  [...select.options].forEach((opt) => {
+    const label = document.createElement('label');
+    label.className = 'option-card';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'feedback-mode';
+    input.value = opt.value;
+    input.checked = select.value === opt.value;
+    input.addEventListener('change', () => {
+      select.value = opt.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const text = document.createElement('span');
+    text.textContent = opt.textContent;
+    label.append(input, text);
+    cards.append(label);
+  });
   frag.querySelector('[data-field=switches]').replaceChildren(
     switchNode('setting', 'shuffleQuestions', 'Shuffle question order', s.shuffleQuestions),
     switchNode('setting', 'shuffleOptions', 'Shuffle answer options', s.shuffleOptions),
@@ -201,9 +219,7 @@ function renderEditor() {
 
 function saveDraft(publish) {
   if (!getCategory(state.draft.categoryId)) {
-    state.editorStep = 1;
-    renderEditor();
-    return toast('Choose a category before saving.', true);
+    return toast('This quiz has no category. Open it from a category on the dashboard.', true);
   }
   state.draft.title = state.draft.title.trim() || 'Untitled quiz';
   state.draft.updatedAt = new Date().toISOString();

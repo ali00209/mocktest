@@ -4,24 +4,19 @@ import { state, getCategory, saveQuizzes } from './state.js';
 import { loadSession } from './session.js';
 import { newQuiz, validateQuestion } from './models.js';
 import { uid, fmtDate } from './utils.js';
-import { categoryIcon, categoryColor, iconKey, iconSvg } from './categories.js';
+import { categoryColor, iconKey, iconSvg } from './categories.js';
 
-// The page markup comes from DashboardView.astro. This refreshes the parts
+// The page markup comes from CategoryView.astro. This refreshes the parts
 // that depend on saved data: the search box, category filter, and quiz cards.
 function renderDashboard() {
   const search = document.querySelector('[data-role=search]');
   if (!search) return;
   search.value = state.search;
 
-  const select = document.querySelector('[data-role=category-filter]');
-  const allOption = select.querySelector('option[value=""]');
-  select.replaceChildren(allOption, ...state.categories.map((c) => {
-    const option = document.createElement('option');
-    option.value = c.id;
-    option.textContent = `${categoryIcon(c)} ${c.name} (${c.code})`;
-    option.selected = state.categoryFilter === c.id;
-    return option;
-  }));
+  const cat = getCategory(state.categoryPage);
+  document.getElementById('category-title').textContent = cat ? cat.name : 'Quizzes';
+  document.getElementById('category-back').href = BASE;
+  if (cat) document.title = `${cat.name} · MockTest`;
 
   // Clear the file picker so the same file can be chosen again.
   document.getElementById('import-quiz').value = '';
@@ -35,13 +30,13 @@ function renderQuizList() {
   const f = state.search.trim().toLowerCase();
   const items = state.quizzes
     .filter((q) => !f || (q.title || '').toLowerCase().includes(f))
-    .filter((q) => !state.categoryFilter || q.categoryId === state.categoryFilter)
+    .filter((q) => q.categoryId === state.categoryPage)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
   if (!items.length) {
     const empty = document.createElement('p');
     empty.className = 'empty';
-    empty.textContent = state.quizzes.length ? 'No quizzes match your filters.' : 'No quizzes yet. Create your first quiz.';
+    empty.textContent = state.quizzes.some((q) => q.categoryId === state.categoryPage) ? 'No quizzes match your search.' : 'No quizzes in this category yet. Create the first one.';
     list.replaceChildren(empty);
     return;
   }
@@ -126,7 +121,7 @@ async function importQuizFile(file) {
       id: uid(),
       status: 'draft',
       updatedAt: new Date().toISOString(),
-      categoryId: getCategory(raw.categoryId)?.id ?? '',
+      categoryId: state.categoryPage || getCategory(raw.categoryId)?.id || '',
       settings: { ...defaults.settings, ...(raw.settings || {}) },
       questions: raw.questions.map((q) => ({ ...q, id: uid() })),
     };

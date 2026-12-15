@@ -40,7 +40,7 @@ export function initEvents() {
     case 'cat-new': return openCategoryDialog(null);
     case 'cat-edit': return openCategoryDialog(id);
     case 'cat-cancel': return state.catDlg.close();
-    case 'new-quiz': return openEditor(null);
+    case 'new-quiz': return openEditor(null, state.categoryPage);
     case 'edit-quiz': return openEditor(id);
     case 'close-editor': return state.editorDlg.close();
     case 'step': state.editorStep = Number(el.dataset.step); return renderEditor();
@@ -240,6 +240,14 @@ document.addEventListener('change', async (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if (state.resultView && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !e.altKey && !e.metaKey) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const dir = e.key === 'ArrowRight' ? 1 : -1;
+      if (e.ctrlKey) moveResultIncorrect(dir); else moveResult(dir);
+    }
+    return;
+  }
   if (!state.session || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if (e.key === 'ArrowRight') go(state.session.index + 1);
   else if (e.key === 'ArrowLeft') go(state.session.index - 1);
@@ -251,8 +259,8 @@ document.addEventListener('keydown', (e) => {
   // A sync from the backup file can change the data while the page is open.
   window.addEventListener('mocktest:synced', () => {
     const page = location.pathname.slice(BASE.length).replace(/\/+$/, '').split('/')[0];
-    if (page === '') renderDashboard();
-    else if (page === 'categories') renderCategories();
+    if (page === '') renderCategories();
+    else if (page === 'category') renderDashboard();
     else if (page === 'history') renderHistory();
     else if (page === 'settings') renderSettings();
   });

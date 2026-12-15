@@ -10,6 +10,7 @@ export const state = {
   categories: readJSON(CATEGORIES_KEY, []),
   search: '',
   categoryFilter: '',
+  categoryPage: '', // id of the category whose quizzes are on screen
   categoryEdit: null, // id of the category being edited, or null
   attempts: readJSON(ATTEMPTS_KEY, []),
   draft: null,        // quiz being edited

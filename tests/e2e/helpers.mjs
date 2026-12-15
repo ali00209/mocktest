@@ -46,8 +46,8 @@ export async function seed(page, { quizzes = [QUIZ], categories = CATEGORIES, fe
   );
 }
 
-/** Open the app and wait for the dashboard to render. */
+/** Open the first category (c1) and wait for its quiz list to render. */
 export async function gotoDashboard(page) {
-  await page.goto('');
-  await page.waitForSelector('main, #app, .quiz-card, .page-head', { state: 'attached' });
+  await page.goto('category/?id=c1');
+  await page.waitForSelector('#quiz-list', { state: 'attached' });
 }

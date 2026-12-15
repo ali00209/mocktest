@@ -24,12 +24,6 @@
 
 <template id="details-step-template">
   <div>
-    <label>Category (required)
-      <select data-bind="categoryId">
-        <option value="">Choose a category…</option>
-      </select>
-    </label>
-    <p class="warn" data-field="no-categories">No categories yet. Create one on the Categories page before saving this quiz.</p>
     <label>Title
       <input data-bind="title" placeholder="e.g. Biology mock test 1" />
     </label>
@@ -43,7 +37,7 @@
   <div>
     <fieldset class="types">
       <legend>Allowed question formats</legend>
-      <div data-field="type-switches"></div>
+      <div data-field="type-switches" class="option-cards"></div>
     </fieldset>
     <div class="grid2">
       <label>Time limit (minutes, 0 = none)
@@ -53,13 +47,20 @@
         <input type="number" min="0" max="100" data-setting="passMark" />
       </label>
     </div>
-    <label>Show results
+    <fieldset class="types">
+      <legend>Show results</legend>
+      <div class="option-cards" data-field="feedback-cards"></div>
+    </fieldset>
+    <label class="sr-only">Show results
       <select data-setting="feedbackMode">
         <option value="end">At the end of the test</option>
         <option value="onTheGo">On the go, after each question</option>
       </select>
     </label>
-    <div data-field="switches"></div>
+    <fieldset class="types">
+      <legend>Options</legend>
+      <div class="option-cards" data-field="switches"></div>
+    </fieldset>
   </div>
 </template>
 

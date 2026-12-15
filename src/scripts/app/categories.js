@@ -1,4 +1,4 @@
-import { CATEGORIES_KEY, CODE_RE } from './config.js';
+import { BASE, CATEGORIES_KEY, CODE_RE } from './config.js';
 import { toast } from './dom.js';
 import { state, getCategory, recordDeletion } from './state.js';
 import { writeJSON } from './storage.js';
@@ -68,6 +68,8 @@ function fillCategoryCard(template, c) {
   const field = (name) => card.querySelector(`[data-field="${name}"]`);
   card.style.setProperty('--cat-color', categoryColor(c));
   field('icon').replaceChildren(iconSvg(iconKey(c)));
+  field('open').href = `${BASE}category/?id=${c.id}`;
+  field('open').setAttribute('aria-label', `Open ${c.name}`);
   field('name').textContent = c.name;
   field('code').textContent = c.code;
   field('count').textContent = `${used} quiz${used === 1 ? '' : 'zes'}`;
