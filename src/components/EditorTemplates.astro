@@ -7,9 +7,8 @@
     <button class="btn ghost small" data-action="close-editor" aria-label="Close">×</button>
   </div>
   <nav class="steps" aria-label="Quiz form steps">
-    <button type="button" class="step-tab" data-action="step" data-step="1">1. Details</button>
-    <button type="button" class="step-tab" data-action="step" data-step="2">2. Settings</button>
-    <button type="button" class="step-tab" data-action="step" data-step="3">3. Questions</button>
+    <button type="button" class="step-tab" data-action="step" data-step="1">1. Quiz setup</button>
+    <button type="button" class="step-tab" data-action="step" data-step="2">2. Questions</button>
   </nav>
   <div class="dlg-body" data-field="body"></div>
   <div class="dlg-foot">
@@ -22,19 +21,11 @@
   </div>
 </template>
 
-<template id="details-step-template">
+<template id="settings-step-template">
   <div>
     <label>Title
       <input data-bind="title" placeholder="e.g. Biology mock test 1" />
     </label>
-    <label>Description / instructions
-      <textarea data-bind="description" rows="3"></textarea>
-    </label>
-  </div>
-</template>
-
-<template id="settings-step-template">
-  <div>
     <fieldset class="types">
       <legend>Allowed question formats</legend>
       <div data-field="type-switches" class="option-cards"></div>

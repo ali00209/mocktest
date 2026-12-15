@@ -38,15 +38,9 @@ function openEditor(quizId, categoryId = '') {
   state.editorDlg.showModal();
 }
 
-function detailsStep() {
-  const frag = cloneFragment('details-step-template');
-  frag.querySelector('[data-bind=title]').value = state.draft.title;
-  frag.querySelector('[data-bind=description]').value = state.draft.description;
-  return frag;
-}
-
 function settingsStep() {
   const frag = cloneFragment('settings-step-template');
+  frag.querySelector('[data-bind=title]').value = state.draft.title;
   const s = state.draft.settings;
   const enabled = s.enabledTypes;
 
@@ -206,14 +200,14 @@ function renderEditor() {
     tab.setAttribute('aria-selected', String(state.editorStep === i + 1));
   });
 
-  const body = state.editorStep === 1 ? detailsStep() : state.editorStep === 2 ? settingsStep() : questionsStep();
+  const body = state.editorStep === 1 ? settingsStep() : questionsStep();
   shell.querySelector('[data-field=body]').replaceChildren(body);
 
   shell.querySelector('[data-action=save]').textContent = published ? 'Save changes' : 'Save draft';
   shell.querySelector('[data-action=unpublish]').hidden = !published;
   shell.querySelector('[data-action=publish]').hidden = published;
   shell.querySelector('[data-action=step-prev]').hidden = state.editorStep <= 1;
-  shell.querySelector('[data-action=step-next]').hidden = state.editorStep >= 3;
+  shell.querySelector('[data-action=step-next]').hidden = state.editorStep >= 2;
 
   state.editorBody.replaceChildren(shell);
 }
@@ -226,12 +220,12 @@ function saveDraft(publish) {
   state.draft.updatedAt = new Date().toISOString();
   if (publish) {
     if (!state.draft.settings.enabledTypes.length) {
-      state.editorStep = 2;
+      state.editorStep = 1;
       renderEditor();
       return toast('Enable at least one question format first.', true);
     }
     if (!state.draft.questions.length) {
-      state.editorStep = 3;
+      state.editorStep = 2;
       renderEditor();
       return toast('Add at least one question before publishing.', true);
     }

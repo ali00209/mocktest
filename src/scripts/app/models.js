@@ -12,10 +12,10 @@ function newQuiz() {
     settings: {
       enabledTypes: Object.keys(TYPE_LABELS),
       timeLimitMin: 0,
-      passMark: 50,
-      shuffleQuestions: false,
-      shuffleOptions: false,
-      feedbackMode: 'end', // 'end' or 'onTheGo'
+      passMark: 70,
+      shuffleQuestions: true,
+      shuffleOptions: true,
+      feedbackMode: 'onTheGo', // 'end' or 'onTheGo'
       showExplanations: true,
     },
     questions: [],

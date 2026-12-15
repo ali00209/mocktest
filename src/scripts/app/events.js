@@ -44,7 +44,7 @@ export function initEvents() {
     case 'edit-quiz': return openEditor(id);
     case 'close-editor': return state.editorDlg.close();
     case 'step': state.editorStep = Number(el.dataset.step); return renderEditor();
-    case 'step-next': state.editorStep = Math.min(3, state.editorStep + 1); return renderEditor();
+    case 'step-next': state.editorStep = Math.min(2, state.editorStep + 1); return renderEditor();
     case 'step-prev': state.editorStep = Math.max(1, state.editorStep - 1); return renderEditor();
     case 'cat-delete': return deleteCategory(id);
     case 'cat-icon':

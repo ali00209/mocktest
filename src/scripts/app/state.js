@@ -19,7 +19,7 @@ export const state = {
   importText: '',
   session: null,      // active exam
   resultView: null,   // { attempt, index } while the result carousel is open
-  editorStep: 1,      // 1 Details, 2 Settings, 3 Questions
+  editorStep: 1,      // 1 Quiz setup (title + settings), 2 Questions
   editorDlg: null,
   editorBody: null,
   catDlg: null,

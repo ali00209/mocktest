@@ -215,3 +215,9 @@ a.category-head:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 3px;
   color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.9rem;
 }
 .back-link:hover { color: var(--primary); }
+
+/* Taller editor so the Quiz setup step fits without scrolling on normal desktop screens */
+dialog.app-dialog:not(.category-dialog) { height: min(960px, calc(100vh - 1.5rem)); height: min(860px, calc(100dvh - 1.5rem)); }
+.editor-dialog .option-cards .switch-row, .editor-dialog .option-card { padding: 0.65rem 1rem; }
+.editor-dialog fieldset.types:has(.option-cards) { margin-bottom: 0.8rem; }
+.editor-dialog .dlg-body label { margin-bottom: 0.6rem; }

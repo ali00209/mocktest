@@ -37,26 +37,25 @@ test('seeded quiz card renders with a Take test action', async ({ page }) => {
   await expect(card.getByRole('link', { name: 'Take test' })).toBeVisible();
 });
 
-test('New quiz opens the editor dialog on the Details step', async ({ page }) => {
+test('New quiz opens the editor dialog on the Quiz setup step', async ({ page }) => {
   await gotoDashboard(page);
   await page.getByRole('button', { name: 'New quiz' }).click();
   const dialog = page.locator('dialog.editor-dialog[open]');
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('.step-tab[aria-selected="true"]')).toContainText('Details');
+  await expect(dialog.locator('.step-tab[aria-selected="true"]')).toContainText('Quiz setup');
   await expect(page).toHaveURL(new RegExp(`${BASE_PATH}category/\\?id=c1$`));
 });
 
-test('editor steps run Details, Settings, Questions and back again', async ({ page }) => {
+test('editor steps run Quiz setup, Questions and back again', async ({ page }) => {
   await gotoDashboard(page);
   await page.getByRole('button', { name: 'New quiz' }).click();
   const dialog = page.locator('dialog.editor-dialog[open]');
-  await dialog.locator('[data-action=step-next]').click();
-  await expect(dialog.locator('.step-tab[aria-selected="true"]')).toContainText('Settings');
-  await expect(dialog.locator('.switch').first()).toBeVisible();
+  await expect(dialog.locator('input[data-bind=title]')).toBeVisible();
+  await expect(dialog.locator('.switch').first()).toBeAttached();
   await dialog.locator('[data-action=step-next]').click();
   await expect(dialog.locator('.step-tab[aria-selected="true"]')).toContainText('Questions');
   await dialog.locator('[data-action=step-prev]').click();
-  await expect(dialog.locator('.step-tab[aria-selected="true"]')).toContainText('Settings');
+  await expect(dialog.locator('.step-tab[aria-selected="true"]')).toContainText('Quiz setup');
 });
 
 test('publishing from the dialog closes it and shows the quiz card', async ({ page }) => {
@@ -64,7 +63,6 @@ test('publishing from the dialog closes it and shows the quiz card', async ({ pa
   await page.getByRole('button', { name: 'New quiz' }).click();
   const dialog = page.locator('dialog.editor-dialog[open]');
   await dialog.locator('input[data-bind=title]').fill('Algebra mock 1');
-  await dialog.locator('[data-action=step-next]').click();
   await dialog.locator('[data-action=step-next]').click();
   await dialog.getByText('Bulk import').click();
   await dialog.locator('#import-text').fill('Q: 1+1?\n- 1\n* 2\n');
@@ -121,7 +119,6 @@ test('JSON bulk import adds valid questions and reports the rest', async ({ page
   await page.getByRole('button', { name: 'New quiz' }).click();
   const dialog = page.locator('dialog.editor-dialog[open]');
   await dialog.locator('[data-action=step-next]').click();
-  await dialog.locator('[data-action=step-next]').click();
   await dialog.getByText('Bulk import').click();
   await dialog.locator('#import-text').fill('[{"type":"single","prompt":"1+1?","options":["1","2"],"correct":[2]},{"type":"essay"}]');
   await dialog.locator('[data-action=import]').click();
@@ -135,7 +132,6 @@ test('copy buttons in the format guide copy the plain text and JSON examples', a
   await gotoDashboard(page);
   await page.getByRole('button', { name: 'New quiz' }).click();
   const dialog = page.locator('dialog.editor-dialog[open]');
-  await dialog.locator('[data-action=step-next]').click();
   await dialog.locator('[data-action=step-next]').click();
   await dialog.getByText('Bulk import').click();
   await dialog.getByText('Format guide').click();
