@@ -215,4 +215,76 @@ function parseImport(text) {
   return { questions, errors };
 }
 
-export { newQuiz, normalizeQuiz, blankQuestion, validateQuestion, readQuestionForm, parseImport };
+// JSON bulk import. Accepts an array of questions, or an object with a
+// "questions" array. Option numbers in "correct" start at 1, as in the editor.
+function parseJsonImport(text) {
+  const questions = [];
+  const errors = [];
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (e) {
+    return { questions, errors: [`The JSON is not valid: ${e.message}`] };
+  }
+  const list = Array.isArray(data) ? data : data?.questions;
+  if (!Array.isArray(list)) {
+    return { questions, errors: ['JSON must be an array of questions, or an object with a "questions" array.'] };
+  }
+
+  const strings = (v) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : []);
+
+  list.forEach((raw, i) => {
+    const label = `Question ${i + 1}`;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      errors.push(`${label}: must be an object.`);
+      return;
+    }
+    const type = TYPE_ALIASES[String(raw.type ?? '').trim().toLowerCase()];
+    if (!type) {
+      errors.push(`${label}: unknown type "${raw.type ?? ''}".`);
+      return;
+    }
+    const q = {
+      id: uid(),
+      type,
+      prompt: String(raw.prompt ?? '').trim(),
+      explanation: String(raw.explanation ?? '').trim(),
+    };
+    let problem = null;
+    switch (type) {
+      case 'single':
+      case 'multiple':
+        q.options = strings(raw.options);
+        q.answer = [].concat(raw.correct ?? []).map((n) => Number(n) - 1);
+        break;
+      case 'truefalse':
+        if (typeof raw.answer !== 'boolean') problem = 'True/False questions need "answer": true or false.';
+        q.answer = raw.answer === true;
+        break;
+      case 'short':
+        q.answer = strings(raw.accepted);
+        break;
+      case 'fill':
+        q.answer = strings(raw.answers);
+        break;
+      case 'matching':
+        q.pairs = Array.isArray(raw.pairs)
+          ? raw.pairs.map((p) => ({ left: String(p?.left ?? '').trim(), right: String(p?.right ?? '').trim() }))
+          : [];
+        break;
+      case 'ordering':
+        q.items = strings(raw.items);
+        break;
+      case 'essay':
+        q.answer = String(raw.notes ?? '').trim();
+        break;
+    }
+    const bad = problem || validateQuestion(q);
+    if (bad) errors.push(`${label}: ${bad}`);
+    else questions.push(q);
+  });
+
+  return { questions, errors };
+}
+
+export { newQuiz, normalizeQuiz, blankQuestion, validateQuestion, readQuestionForm, parseImport, parseJsonImport };

@@ -1,5 +1,5 @@
 import { ATTEMPTS_KEY, BASE, navigate } from './config.js';
-import { toast } from './dom.js';
+import { toast, copyText } from './dom.js';
 import { state, getQuiz, saveQuizzes, recordDeletion, recordDeletions } from './state.js';
 import { writeJSON } from './storage.js';
 import { askConfirm } from './dialogs.js';
@@ -79,6 +79,7 @@ export function initEvents() {
       return renderEditor();
     }
     case 'import': return doImport();
+    case 'copy': return copyText(el.dataset.target);
 
     // dashboard
     case 'duplicate': {
