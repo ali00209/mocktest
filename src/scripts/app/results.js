@@ -1,6 +1,6 @@
-import { TYPE_LABELS } from './config.js';
+import { BASE, TYPE_LABELS } from './config.js';
 import { notFound, cloneTemplate } from './dom.js';
-import { state } from './state.js';
+import { state, getQuiz, getCategory } from './state.js';
 import { fmtDate } from './utils.js';
 import { formatAnswer, formatCorrect } from './format.js';
 
@@ -47,6 +47,18 @@ function renderResult(id) {
   at.results.forEach((r) => { counts[r.status]++; });
 
   document.getElementById('result-title').textContent = at.title;
+  const catId = at.categoryId || getQuiz(at.quizId)?.categoryId;
+  const cat = catId ? getCategory(catId) : null;
+  const back = document.getElementById('result-back');
+  if (back) {
+    if (cat) {
+      back.href = `${BASE}category/?id=${cat.id}`;
+      document.getElementById('result-back-label').textContent = `Back to ${cat.name}`;
+      back.hidden = false;
+    } else {
+      back.hidden = true;
+    }
+  }
   document.getElementById('result-finished').textContent =
     `Finished ${fmtDate(at.finishedAt)}${at.autoSubmitted ? ' · submitted automatically when time ran out' : ''}`;
   document.getElementById('result-percent').textContent = `${at.percent}%`;

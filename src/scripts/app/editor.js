@@ -2,7 +2,7 @@ import { TYPE_LABELS, TYPE_GUIDE } from './config.js';
 import { toast, cloneTemplate, cloneFragment } from './dom.js';
 import { state, getQuiz, getCategory, saveQuizzes } from './state.js';
 import { clone } from './utils.js';
-import { newQuiz, blankQuestion, readQuestionForm, parseImport, parseJsonImport } from './models.js';
+import { newQuiz, blankQuestion, readQuestionForm, parseJsonImport } from './models.js';
 
 // The dialog markup comes from EditorTemplates.astro. These helpers clone the
 // templates and fill in the parts that depend on the quiz being edited.
@@ -75,6 +75,7 @@ function settingsStep() {
     switchNode('setting', 'shuffleQuestions', 'Shuffle question order', s.shuffleQuestions),
     switchNode('setting', 'shuffleOptions', 'Shuffle answer options', s.shuffleOptions),
     switchNode('setting', 'showExplanations', 'Show explanations in results', s.showExplanations),
+    switchNode('setting', 'optionCards', 'Show options as buttons', !!s.optionCards),
   );
   return frag;
 }
@@ -161,6 +162,17 @@ function questionForm(q, enabled) {
   return form;
 }
 
+const GUIDE_JSON_EXAMPLES = {
+  single: '{"type": "single", "prompt": "What is the capital of France?", "options": ["Berlin", "Paris", "Rome"], "correct": [2], "explanation": "Paris has been the capital since 987."}',
+  multiple: '{"type": "multiple", "prompt": "Select the prime numbers.", "options": ["2", "3", "4"], "correct": [1, 2]}',
+  truefalse: '{"type": "truefalse", "prompt": "The Earth is flat.", "answer": false}',
+  short: '{"type": "short", "prompt": "Capital of Japan?", "accepted": ["Tokyo", "Tokio"]}',
+  fill: '{"type": "fill", "prompt": "The ___ is the powerhouse of the cell.", "answers": ["mitochondria"]}',
+  matching: '{"type": "matching", "prompt": "Match each country to its capital.", "pairs": [{"left": "France", "right": "Paris"}, {"left": "Japan", "right": "Tokyo"}]}',
+  ordering: '{"type": "ordering", "prompt": "Put these planets in order from the Sun.", "items": ["Mercury", "Venus", "Earth"]}',
+  essay: '{"type": "essay", "prompt": "Describe the water cycle.", "notes": ""}',
+};
+
 function questionsStep() {
   const frag = cloneFragment('questions-step-template');
   const enabled = state.draft.settings.enabledTypes;
@@ -168,6 +180,8 @@ function questionsStep() {
   const last = questions.length - 1;
 
   setField(frag, 'heading', `Questions (${questions.length})`);
+  const delAll = frag.querySelector('[data-action=del-all-q]');
+  if (delAll) delAll.hidden = !questions.length;
 
   frag.querySelector('[data-field=list-box] > summary').textContent = `Added questions (${questions.length})`;
   const list = frag.querySelector('[data-field=list]');
@@ -183,6 +197,11 @@ function questionsStep() {
   if (state.editing) editor.append(questionForm(state.editing.q, enabled));
   else if (!enabled.length) editor.append(cloneTemplate('no-formats-template'));
   else editor.append(cloneTemplate('add-question-template'));
+
+  const guideTypes = enabled.filter((t) => GUIDE_JSON_EXAMPLES[t]);
+  frag.querySelector('#guide-json').textContent = guideTypes.length
+    ? `[\n${guideTypes.map((t) => `  ${GUIDE_JSON_EXAMPLES[t]}`).join(',\n')}\n]`
+    : '[]';
 
   frag.querySelector('[data-field=import-box]').open = !!state.importReport;
   frag.querySelector('#import-text').value = state.importText;
@@ -248,8 +267,7 @@ function saveDraft(publish) {
 function doImport() {
   const text = state.importText.trim();
   if (!text) return toast('Paste some questions first.', true);
-  // Input that starts with [ or { is read as JSON; anything else as the text format.
-  const { questions, errors } = /^[\[{]/.test(text) ? parseJsonImport(text) : parseImport(text);
+  const { questions, errors } = parseJsonImport(text);
   state.draft.questions.push(...questions);
   state.importReport = { added: questions.length, errors };
   if (questions.length) state.importText = '';

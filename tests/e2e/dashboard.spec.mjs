@@ -65,7 +65,7 @@ test('publishing from the dialog closes it and shows the quiz card', async ({ pa
   await dialog.locator('input[data-bind=title]').fill('Algebra mock 1');
   await dialog.locator('[data-action=step-next]').click();
   await dialog.getByText('Bulk import').click();
-  await dialog.locator('#import-text').fill('Q: 1+1?\n- 1\n* 2\n');
+  await dialog.locator('#import-text').fill('[{"type":"single","prompt":"1+1?","options":["1","2"],"correct":[2]}]');
   await dialog.locator('[data-action=import]').click();
   await dialog.locator('[data-action=publish]').click();
   await expect(page.locator('dialog.editor-dialog')).toBeHidden();
@@ -127,18 +127,13 @@ test('JSON bulk import adds valid questions and reports the rest', async ({ page
   await expect(dialog.locator('.qlist li')).toHaveCount(1);
 });
 
-test('copy buttons in the format guide copy the plain text and JSON examples', async ({ page, context }) => {
+test('copy button in the format guide copies the JSON example', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await gotoDashboard(page);
   await page.getByRole('button', { name: 'New quiz' }).click();
   const dialog = page.locator('dialog.editor-dialog[open]');
   await dialog.locator('[data-action=step-next]').click();
   await dialog.getByText('Bulk import').click();
-  await dialog.getByText('Format guide').click();
-  await dialog.getByText('JSON format', { exact: true }).click();
   await dialog.locator('[data-action=copy][data-target=guide-json]').click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('"type": "truefalse"');
-  await dialog.getByText('Plain text format', { exact: true }).click();
-  await dialog.locator('[data-action=copy][data-target=guide-text]').click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('* Paris');
 });

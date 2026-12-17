@@ -24,8 +24,7 @@ test('Quit asks for confirmation and clears the attempt', async ({ page }) => {
   await page.locator('label', { hasText: 'Mitochondrion' }).click();
   await page.getByRole('button', { name: 'Quit' }).click();
   await page.locator('dialog.confirm button[value=ok]').click();
-  await page.waitForURL(new RegExp(`${BASE_PATH}$`));
-  await page.goto('category/?id=c1');
+  await page.waitForURL(new RegExp(`${BASE_PATH}category/\\?id=c1$`));
   await expect(page.locator('.quiz-card', { hasText: 'Cell biology mock 1' })
     .getByRole('link', { name: 'Take test' })).toBeVisible();
 });

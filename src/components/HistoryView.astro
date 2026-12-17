@@ -1,5 +1,5 @@
-<!-- Markup for Results & analytics. scripts/app/history.js fills the figures and
-     table rows, and hides the sections when there are no attempts yet. -->
+<!-- Markup for Results & analytics. scripts/app/history.js fills the overall stats
+     and builds one section per category with its own analytics, quiz breakdown, and test history. -->
 <div class="page-head">
   <h1>Results &amp; analytics</h1>
   <button class="btn danger" data-action="clear-history" id="clear-history" hidden>Clear history</button>
@@ -12,22 +12,70 @@
     <div class="card stat"><span class="meta">Best score</span><strong id="stat-best"></strong></div>
     <div class="card stat"><span class="meta">Pass rate</span><strong id="stat-pass"></strong></div>
   </section>
-  <section class="card">
-    <h2>Accuracy by question type</h2>
-    <table class="table">
-      <thead><tr><th>Format</th><th>Correct</th><th>Accuracy</th></tr></thead>
-      <tbody id="type-rows"></tbody>
-    </table>
-  </section>
-  <section class="card">
-    <h2>Test history</h2>
-    <table class="table">
-      <thead><tr><th>Test</th><th>Date</th><th>Score</th><th>Result</th><th></th></tr></thead>
-      <tbody id="attempt-rows"></tbody>
-    </table>
-  </section>
+  <div id="history-categories"></div>
 </div>
 <p class="empty" id="history-empty" hidden>No tests taken yet. Take a published quiz to see your results here.</p>
+
+<template id="history-category-template">
+  <section class="card history-category">
+    <div class="history-cat-head">
+      <span class="category-icon" aria-hidden="true" data-field="icon"></span>
+      <div class="category-title">
+        <h2 data-field="name"></h2>
+        <span class="badge" data-field="code"></span>
+      </div>
+      <a class="btn ghost small" data-field="open">Open category</a>
+    </div>
+
+    <div class="history-cat-stats">
+      <div class="mini-stat"><span class="meta">Tests taken</span><strong data-field="total"></strong></div>
+      <div class="mini-stat"><span class="meta">Average score</span><strong data-field="average"></strong></div>
+      <div class="mini-stat"><span class="meta">Best score</span><strong data-field="best"></strong></div>
+      <div class="mini-stat"><span class="meta">Pass rate</span><strong data-field="pass"></strong></div>
+    </div>
+
+    <div class="history-sub" data-field="quiz-section">
+      <h3>Quiz analytics</h3>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Quiz</th><th>Attempts</th><th>Latest</th><th>Average</th><th>Best</th><th>Pass rate</th></tr></thead>
+          <tbody data-field="quiz-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="history-sub" data-field="type-section">
+      <h3>Accuracy by question type</h3>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Format</th><th>Correct</th><th>Accuracy</th></tr></thead>
+          <tbody data-field="type-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="history-sub">
+      <h3>Test history</h3>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Test</th><th>Date</th><th>Score</th><th>Result</th><th></th></tr></thead>
+          <tbody data-field="attempt-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</template>
+
+<template id="quiz-stat-row-template">
+  <tr>
+    <td data-field="title"></td>
+    <td data-field="attempts"></td>
+    <td data-field="latest"></td>
+    <td data-field="average"></td>
+    <td data-field="best"></td>
+    <td data-field="pass"></td>
+  </tr>
+</template>
 
 <template id="type-row-template">
   <tr>
@@ -42,7 +90,7 @@
     <td data-field="title"></td>
     <td data-field="date"></td>
     <td data-field="score"></td>
-    <td data-field="result"></td>
+    <td><span class="badge" data-field="result"></span></td>
     <td><a data-field="view">View</a></td>
   </tr>
 </template>

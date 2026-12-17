@@ -7,7 +7,7 @@ A static mock exam and MCQ quiz builder built with Astro. All data lives in the 
 - Create, edit, duplicate, export and import quizzes (JSON); draft and published states
 - Eight question formats: single choice, multiple choice, true/false, short answer, fill in the blanks, matching, ordering, essay
 - Enable or disable formats per quiz; the add-question form uses the first enabled format
-- Bulk import from plain text (see the format guide in the editor)
+- Bulk import from JSON (see the format guide in the editor)
 - Take tests one question at a time: navigation, mark for review, countdown timer with auto-submit, confirm before submitting
 - Settings with switches: format on/off, shuffle question order, shuffle answer options, show explanations
 - Show results per quiz: at the end of the test, or on the go. On the go, feedback appears automatically once a question is answered, and the question locks when the student moves on.

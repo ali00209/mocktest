@@ -188,6 +188,7 @@ function renderQuestion() {
 
   const wrap = document.getElementById('qwrap');
   wrap.dataset.qid = q.id;
+  wrap.classList.toggle('opt-cards', !!state.session.quiz.settings.optionCards);
   wrap.replaceChildren(...answerNodes(q));
   if (locked) {
     wrap.querySelectorAll('input, select, textarea, button').forEach((el) => { el.disabled = true; });
@@ -409,6 +410,7 @@ function finishAttempt(auto) {
   const attempt = {
     id: uid(),
     quizId: s.quiz.id,
+    categoryId: s.quiz.categoryId,
     title: s.quiz.title,
     questions,
     answers: s.answers,

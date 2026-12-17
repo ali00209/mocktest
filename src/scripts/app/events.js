@@ -1,6 +1,6 @@
 import { ATTEMPTS_KEY, BASE, navigate } from './config.js';
 import { toast, copyText } from './dom.js';
-import { state, getQuiz, saveQuizzes, recordDeletion, recordDeletions } from './state.js';
+import { state, getQuiz, getCategory, saveQuizzes, recordDeletion, recordDeletions } from './state.js';
 import { writeJSON } from './storage.js';
 import { askConfirm } from './dialogs.js';
 import { openCategoryDialog, saveCategoryForm, deleteCategory, renderCategories, pickCategoryOption } from './categories.js';
@@ -72,6 +72,17 @@ export function initEvents() {
       if (state.editing && state.editing.idx === idx) state.editing = null;
       else if (state.editing && state.editing.idx > idx) state.editing.idx--;
       return renderEditor();
+    case 'del-all-q':
+      if (!state.draft?.questions.length) return;
+      if (!(await askConfirm({
+        title: 'Delete all questions',
+        message: `All ${state.draft.questions.length} question(s) will be removed from this quiz.`,
+        confirmLabel: 'Delete all',
+        danger: true,
+      }))) return;
+      state.draft.questions = [];
+      state.editing = null;
+      return renderEditor();
     case 'move-q': {
       const to = idx + Number(el.dataset.dir);
       if (to < 0 || to >= state.draft.questions.length) return;
@@ -129,9 +140,10 @@ export function initEvents() {
     case 'quit': {
       if (!state.session) return;
       if (!(await askConfirm({ title: 'Quit test', message: 'Your answers will be discarded. This attempt cannot be resumed.', confirmLabel: 'Quit', danger: true }))) return;
+      const categoryId = state.session.quiz.categoryId;
       clearSession();
       state.session = null; // clear first so the unsaved-changes warning does not fire
-      return navigate('');
+      return navigate(categoryId && getCategory(categoryId) ? `category/?id=${categoryId}` : '');
     }
     case 'restart': {
       if (!state.session) return;
